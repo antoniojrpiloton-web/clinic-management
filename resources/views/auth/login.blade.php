@@ -3,16 +3,16 @@
         @csrf
 
         <div class="mb-3">
-            <label for="email" class="form-label required">Email Address</label>
+            <label for="email" class="form-label required">Email</label>
             <div class="input-group">
-                <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
+                <span class="input-group-text bg-transparent text-muted"><i class="bi bi-envelope"></i></span>
                 <input
                     type="email"
                     id="email"
                     name="email"
                     value="{{ old('email') }}"
                     @class(['form-control', 'is-invalid' => $errors->has('email')])
-                    placeholder="name@snsu.edu.ph"
+                    placeholder="name@nvc.edu.ph"
                     required
                     autofocus
                     autocomplete="username"
@@ -24,12 +24,12 @@
         </div>
 
         <div class="mb-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <label for="password" class="form-label required mb-1">Password</label>
-                <a href="{{ route('password.request') }}" class="small text-decoration-none">Forgot password?</a>
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                <label for="password" class="form-label required mb-0">Password</label>
+                <a href="{{ route('password.request') }}" class="small text-decoration-none text-nowrap">Forgot password?</a>
             </div>
             <div class="input-group">
-                <span class="input-group-text bg-light text-muted"><i class="bi bi-lock"></i></span>
+                <span class="input-group-text bg-transparent text-muted"><i class="bi bi-lock"></i></span>
                 <input
                     type="password"
                     id="password"
@@ -52,18 +52,18 @@
             @enderror
         </div>
 
-        <div class="form-check mb-4">
+        <div class="form-check mb-3">
             <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1" @checked(old('remember'))>
-            <label class="form-check-label small" for="remember">Keep me signed in on this device</label>
+            <label class="form-check-label small" for="remember">Remember me</label>
         </div>
 
-        <button type="submit" class="btn btn-primary w-100 py-2 mb-3" data-loading-text="Signing in…">
-            <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" data-loading-text="Signing in…">
+            Sign in
         </button>
 
         <div class="position-relative text-center my-3">
             <hr class="text-muted">
-            <span class="position-absolute top-50 start-50 translate-middle px-2 bg-body small text-muted">or</span>
+            <span class="position-absolute top-50 start-50 translate-middle px-2 small text-muted" style="background: var(--app-card-bg);">or</span>
         </div>
 
         <a href="{{ route('auth.google') }}" class="btn btn-outline-secondary w-100 py-2 d-flex align-items-center justify-content-center gap-2">
@@ -76,10 +76,9 @@
             <span>Sign in with Google</span>
         </a>
 
-        <div class="mt-4 pt-3 border-top text-center">
-            <p class="small text-muted mb-2">Student, Employee, or Visitor entering the clinic?</p>
-            <a href="{{ route('logbook.kiosk') }}" class="btn btn-outline-primary w-100 py-2 fw-semibold">
-                <i class="bi bi-journal-check me-1"></i>Open Clinic Visitor Logbook
+        <div class="mt-3 pt-3 border-top text-center d-md-none">
+            <a href="{{ route('logbook.kiosk') }}" class="small text-decoration-none fw-medium">
+                <i class="bi bi-journal-check me-1"></i>Clinic Visitor Logbook
             </a>
         </div>
     </form>

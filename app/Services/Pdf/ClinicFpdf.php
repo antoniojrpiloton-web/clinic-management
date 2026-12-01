@@ -159,7 +159,7 @@ class ClinicFpdf extends FPDF
 
             $inst = $this->conv($this->settings['university_name'] ?? 'Surigao del Norte State University');
             $dept = $this->conv(strtoupper((string) ($this->settings['clinic_name'] ?? 'UNIVERSITY HEALTH DEPARTMENT')));
-            $addr1 = $this->conv($this->settings['clinic_address'] ?? 'Ground Floor, Student Services Center, SNSU Main Campus');
+            $addr1 = $this->conv($this->settings['clinic_address'] ?? 'Ground Floor, Student Services Center, NVC Main Campus');
             $addr2 = $this->conv($this->settings['university_address'] ?? ($this->settings['university_campus'] ?? 'Narciso Street, Surigao City, Surigao del Norte, Philippines'));
 
             $this->SetY(17);
@@ -182,7 +182,7 @@ class ClinicFpdf extends FPDF
         $dept = $this->conv($this->settings['clinic_name'] ?? 'University Health Department');
         $addr1 = $this->conv($this->settings['university_campus'] ?? 'Main Campus, Surigao City');
         $addr2 = $this->conv($this->settings['university_address'] ?? 'Narciso Street, Surigao City, Surigao del Norte');
-        $contact = $this->conv(($this->settings['clinic_phone'] ?? '+63 (86) 826-0135').' | '.($this->settings['clinic_email'] ?? 'clinic@snsu.edu.ph'));
+        $contact = $this->conv(($this->settings['clinic_phone'] ?? '+63 (86) 826-0135').' | '.($this->settings['clinic_email'] ?? 'clinic@nvc.edu.ph'));
 
         $this->SetFont('Arial', 'B', 12);
         $this->Cell(0, 5, $uni, 0, 1, 'C');
@@ -226,7 +226,7 @@ class ClinicFpdf extends FPDF
         $this->SetFont('Arial', 'I', 7.5);
         $this->SetTextColor(90, 90, 90);
 
-        $code = $this->conv($this->formCode ?: 'SNSU-HSD FORM');
+        $code = $this->conv($this->formCode ?: 'NVC-HSD FORM');
         $timestamp = $this->conv('Generated on '.now()->format('M d, Y h:i A').' | Page '.$this->PageNo().'/{nb}');
 
         $this->SetLineWidth(0.2);
@@ -304,7 +304,7 @@ class ClinicFpdf extends FPDF
         $this->Line($cx, $cy - 3.2, $cx, $cy + 3.2);
         $this->Line($cx - 2.2, $cy - 0.8, $cx + 2.2, $cy - 0.8);
 
-        $shortName = strtoupper(trim((string) ($this->settings['university_short_name'] ?? 'SNSU')));
+        $shortName = strtoupper(trim((string) ($this->settings['university_short_name'] ?? 'NVC')));
         $sealTop = strlen($shortName) <= 6 ? implode(' ', str_split($shortName)) : substr($shortName, 0, 8);
 
         $this->SetFont('Times', 'B', 4.5);

@@ -29,9 +29,9 @@ class LogoUploadBrandingTest extends TestCase
 
         $response = $this->actingAs($admin)->put(route('settings.update'), [
             'university_name' => 'Surigao del Norte State University',
-            'university_short_name' => 'SNSU',
-            'clinic_name' => 'SNSU Health Services Clinic',
-            'clinic_email' => 'clinic@snsu.edu.ph',
+            'university_short_name' => 'NVC',
+            'clinic_name' => 'NVC Health Services Clinic',
+            'clinic_email' => 'clinic@nvc.edu.ph',
             'clinic_phone' => '+63 912 345 6789',
             'date_format' => 'M d, Y',
             'table_page_length' => 25,
@@ -85,7 +85,7 @@ class LogoUploadBrandingTest extends TestCase
 
         $response = $this->actingAs($admin)->put(route('settings.update'), [
             'university_name' => 'Surigao del Norte State University',
-            'clinic_name' => 'SNSU Health Services Clinic',
+            'clinic_name' => 'NVC Health Services Clinic',
             'date_format' => 'M d, Y',
             'table_page_length' => 25,
             'backup_retention_days' => 30,

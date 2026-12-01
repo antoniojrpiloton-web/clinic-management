@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
                 'email' => 'admin@clinic.test',
             ],
             [
-                'name' => 'Super Admin (SNSU)',
+                'name' => 'Super Admin (NVC)',
                 'email' => 'apiloton1@snsu.edu.ph',
             ],
             [

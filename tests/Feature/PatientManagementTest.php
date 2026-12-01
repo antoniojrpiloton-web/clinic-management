@@ -54,7 +54,7 @@ class PatientManagementTest extends TestCase
             'date_of_birth' => '2005-02-18',
             'civil_status' => 'Single',
             'blood_type' => 'O+',
-            'email' => 'alex.hamilton@snsu.edu.ph',
+            'email' => 'alex.hamilton@nvc.edu.ph',
             'phone' => '+63 911 222 3344',
             'address' => 'Surigao City',
             'emergency_contact_name' => 'Elizabeth Hamilton',
@@ -97,7 +97,7 @@ class PatientManagementTest extends TestCase
             'date_of_birth' => '1988-12-09',
             'civil_status' => 'Single',
             'blood_type' => 'A+',
-            'email' => 'grace.hopper@snsu.edu.ph',
+            'email' => 'grace.hopper@nvc.edu.ph',
             'phone' => '+63 922 888 7766',
             'address' => 'Main Campus Staff Housing',
             'emergency_contact_name' => 'William Hopper',
@@ -146,8 +146,8 @@ class PatientManagementTest extends TestCase
         $admin = User::role(User::SUPER_ADMIN_ROLE)->first();
 
         $csvContent = "student_id,first_name,last_name,gender,date_of_birth,college,program,email,phone\n".
-                      "2026-90001,Lucas,Dela Cruz,Male,2005-07-22,CCIS,BSIT,lucas.dc@snsu.edu.ph,09121112222\n".
-                      "2026-90002,Sophia,Mercado,Female,2004-09-15,CCIS,BSIT,sophia.m@snsu.edu.ph,09123334444\n";
+                      "2026-90001,Lucas,Dela Cruz,Male,2005-07-22,CCIS,BSIT,lucas.dc@nvc.edu.ph,09121112222\n".
+                      "2026-90002,Sophia,Mercado,Female,2004-09-15,CCIS,BSIT,sophia.m@nvc.edu.ph,09123334444\n";
 
         $file = UploadedFile::fake()->createWithContent('students.csv', $csvContent);
 

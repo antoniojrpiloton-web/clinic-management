@@ -77,9 +77,9 @@
 
     <div class="text-center mb-3">
         <div class="inst-title">{{ $settings['university_name'] ?? 'Surigao del Norte State University' }}</div>
-        <div class="dept-title">{{ $settings['clinic_name'] ?? 'SNSU University Clinic' }}</div>
-        <div class="dept-sub">{{ $settings['clinic_address'] ?? 'Ground Floor, Student Services Center, SNSU Main Campus' }}</div>
-        <div class="dept-sub">Contact: {{ $settings['clinic_phone'] ?? '+63 (86) 826-0135' }} &bull; {{ $settings['clinic_email'] ?? 'clinic@snsu.edu.ph' }}</div>
+        <div class="dept-title">{{ $settings['clinic_name'] ?? 'NVC University Clinic' }}</div>
+        <div class="dept-sub">{{ $settings['clinic_address'] ?? 'Ground Floor, Student Services Center, NVC Main Campus' }}</div>
+        <div class="dept-sub">Contact: {{ $settings['clinic_phone'] ?? '+63 (86) 826-0135' }} &bull; {{ $settings['clinic_email'] ?? 'clinic@nvc.edu.ph' }}</div>
     </div>
 
     <div class="slip-title">MEDICINE DISPENSING SLIP</div>

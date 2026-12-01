@@ -92,8 +92,8 @@
 
     <div class="text-center mb-2">
         <div class="inst-title">{{ $settings['university_name'] ?? 'Surigao del Norte State University' }}</div>
-        <div class="dept-title">{{ $settings['clinic_name'] ?? 'SNSU University Clinic' }}</div>
-        <div class="dept-sub">{{ $settings['clinic_address'] ?? 'Ground Floor, Student Services Center, SNSU Main Campus' }}</div>
+        <div class="dept-title">{{ $settings['clinic_name'] ?? 'NVC University Clinic' }}</div>
+        <div class="dept-sub">{{ $settings['clinic_address'] ?? 'Ground Floor, Student Services Center, NVC Main Campus' }}</div>
         <div class="dept-sub">{{ $settings['university_address'] ?? 'Narciso Street, Surigao City, Surigao del Norte, Philippines' }}</div>
     </div>
 

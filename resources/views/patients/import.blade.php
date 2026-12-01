@@ -115,7 +115,7 @@
                                 <tr>
                                     <td><code>email</code></td>
                                     <td><span class="badge bg-secondary">Optional</span></td>
-                                    <td>krystal@snsu.edu.ph</td>
+                                    <td>krystal@nvc.edu.ph</td>
                                 </tr>
                                 <tr>
                                     <td><code>phone</code></td>

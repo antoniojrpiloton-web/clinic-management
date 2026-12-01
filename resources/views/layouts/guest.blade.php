@@ -2,7 +2,7 @@
 @php
     $systemName = config('app.name', 'ClinicAssist');
     $clinicUnitName = $appSettings['clinic_name'] ?? 'University Health Department';
-    $universityName = $appSettings['university_name'] ?? 'Surigao del Norte State University';
+    $universityName = $appSettings['university_name'] ?? 'NVC';
 
     $faviconUrl = ! empty($appSettings['logo_compact'])
         ? asset('storage/'.$appSettings['logo_compact'])
@@ -43,150 +43,131 @@
             background-color: var(--app-body-bg);
             min-height: 100vh;
             display: flex;
-            flex-direction: column;
-            color: var(--app-body-color);
-        }
-        .univ-top-stripe {
-            height: 4px;
-            background: linear-gradient(90deg, #696cff 0%, #696cff 78%, #71dd37 78%, #71dd37 100%);
-            width: 100%;
-        }
-        .portal-wrapper {
-            flex: 1 0 auto;
-            display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 2.25rem 1.25rem 2.5rem;
+            padding: 1.5rem 1rem;
+            color: var(--app-body-color);
         }
-        .portal-header {
-            text-align: center;
+        .login-container {
+            width: 100%;
+            max-width: 860px;
+        }
+        .login-shell {
+            width: 100%;
+            background: var(--app-card-bg);
+            border: 1px solid var(--app-border-color);
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 30px rgba(67, 89, 113, 0.1);
+            overflow: hidden;
+        }
+        .login-aside {
+            background: var(--app-primary-soft);
+            border-right: 1px solid var(--app-border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2.25rem 2rem;
+        }
+        .login-illustration {
+            width: 100%;
+            max-width: 240px;
+            height: auto;
+            margin: 1.25rem auto;
+            display: block;
+        }
+        .login-form-pane {
+            padding: 2.5rem 2.5rem;
+        }
+        .login-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
             margin-bottom: 1.5rem;
-            max-width: 540px;
         }
-        .portal-republic {
-            font-size: 0.68rem;
+        .login-brand img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+        }
+        .login-brand-title {
+            font-size: 1.15rem;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--app-muted-color);
-            margin-bottom: 0.15rem;
-        }
-        .portal-univ-name {
-            font-size: 1.05rem;
-            font-weight: 800;
-            letter-spacing: -0.01em;
             color: var(--app-heading-color);
-            line-height: 1.25;
-            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
         }
-        .portal-dept-name {
-            font-size: 0.86rem;
-            font-weight: 600;
-            color: var(--app-primary);
-            margin-top: 0.15rem;
-        }
-        .portal-system-name {
+        .login-brand-sub {
             font-size: 0.74rem;
             color: var(--app-muted-color);
         }
-        .portal-card {
-            width: 100%;
-            max-width: 440px;
+        .login-kiosk-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.7rem 0.95rem;
+            border-radius: 0.5rem;
             background: var(--app-card-bg);
             border: 1px solid var(--app-border-color);
-            border-top: 4px solid var(--app-primary);
-            border-radius: var(--app-card-radius);
-            box-shadow: var(--app-card-shadow);
+            color: var(--app-heading-color);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: border-color 0.15s ease, transform 0.15s ease;
         }
-        .portal-card-header {
-            padding: 1.75rem 1.75rem 1.15rem;
-            text-align: center;
-            border-bottom: 1px solid var(--app-border-color);
-        }
-        .portal-seal-img {
-            width: 76px;
-            height: 76px;
-            object-fit: contain;
-            margin-bottom: 0.85rem;
-        }
-        .portal-auth-badge {
-            display: inline-block;
-            background: var(--app-primary-light);
+        .login-kiosk-link:hover {
+            border-color: var(--app-primary);
             color: var(--app-primary);
-            border: 1px solid rgba(105, 108, 255, 0.25);
-            font-size: 0.68rem;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            padding: 0.25rem 0.65rem;
-            border-radius: 9999px;
-        }
-        .portal-card-body {
-            padding: 1.5rem 1.75rem 1.75rem;
-        }
-        .portal-legal-notice {
-            max-width: 480px;
-            text-align: center;
-            margin-top: 1.35rem;
-            font-size: 0.7rem;
-            color: var(--app-muted-color);
-            line-height: 1.45;
-        }
-        .portal-footer {
-            flex-shrink: 0;
-            text-align: center;
-            padding: 1rem;
-            font-size: 0.72rem;
-            color: var(--app-muted-color);
-            border-top: 1px solid var(--app-border-color);
-            background: var(--app-card-bg);
+            transform: translateY(-1px);
         }
     </style>
 </head>
 <body>
-    <div class="univ-top-stripe"></div>
-
-    <main class="portal-wrapper">
-        <div class="portal-header">
-            <div class="portal-republic">Republic of the Philippines</div>
-            <div class="portal-univ-name">{{ $universityName }}</div>
-            <div class="portal-dept-name">{{ $clinicUnitName }}</div>
-            <div class="portal-system-name">{{ $systemName }} &bull; Electronic Medical Records &amp; Clinical Management System</div>
-        </div>
-
-        <div class="portal-card">
-            <div class="portal-card-header">
-                <img src="{{ $sealLogoUrl }}" alt="{{ $universityName }} Seal" class="portal-seal-img">
+    <main class="login-container">
+        <div class="login-shell row g-0">
+            <div class="col-md-5 login-aside d-none d-md-flex">
                 <div>
-                    @if ($heading)
-                        <h5 class="fw-bold text-dark mb-1" style="font-size: 1.05rem;">{{ $heading }}</h5>
-                        @if ($subheading)
-                            <p class="text-muted small mb-0">{{ $subheading }}</p>
-                        @endif
-                    @else
-                        <span class="portal-auth-badge">
-                            <i class="bi bi-shield-lock-fill me-1"></i>Authorized Personnel Sign In
-                        </span>
-                    @endif
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <img src="{{ $sealLogoUrl }}" alt="{{ $universityName }}" width="36" height="36" class="flex-shrink-0" style="object-fit: contain;">
+                        <div class="lh-sm min-w-0">
+                            <div class="fw-bold small" style="color: var(--app-heading-color);">{{ $universityName }}</div>
+                            <div style="font-size: 0.72rem; color: var(--app-muted-color);">{{ $clinicUnitName }}</div>
+                        </div>
+                    </div>
+                    <img src="{{ asset('assets/images/welcome-doctor.svg') }}" alt="" class="login-illustration">
                 </div>
+
+                <a href="{{ route('logbook.kiosk') }}" class="login-kiosk-link">
+                    <span class="text-nowrap"><i class="bi bi-journal-check text-primary me-2"></i>Clinic Visitor Logbook</span>
+                    <i class="bi bi-arrow-right text-muted flex-shrink-0"></i>
+                </a>
             </div>
 
-            <div class="portal-card-body">
+            <div class="col-md-7 login-form-pane">
+                <div class="login-brand d-md-none">
+                    <img src="{{ $sealLogoUrl }}" alt="{{ $systemName }}">
+                    <div>
+                        <div class="login-brand-title">{{ $systemName }}</div>
+                        <div class="login-brand-sub">{{ $clinicUnitName }}</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h1 class="h4 fw-bold mb-1" style="color: var(--app-heading-color); letter-spacing: -0.02em;">
+                        {{ $heading ?? $systemName }}
+                    </h1>
+                    @if ($subheading)
+                        <p class="text-muted small mb-0">{{ $subheading }}</p>
+                    @else
+                        <p class="text-muted small mb-0">{{ __('Sign in to continue') }}</p>
+                    @endif
+                </div>
+
                 <x-alert />
                 {{ $slot }}
             </div>
         </div>
-
-        <div class="portal-legal-notice">
-            <i class="bi bi-shield-check me-1"></i>
-            This is an official university health information system. Unauthorized access, alteration, or disclosure of confidential patient medical records is strictly prohibited and subject to legal prosecution under <strong>Republic Act No. 10173 (Data Privacy Act of 2012)</strong>.
-        </div>
     </main>
-
-    <footer class="portal-footer">
-        <div>&copy; {{ now()->year }} {{ $universityName }} &bull; University Health &amp; Medical Services</div>
-    </footer>
 
     <script src="{{ asset('assets/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     @vite(['resources/js/app.js'])

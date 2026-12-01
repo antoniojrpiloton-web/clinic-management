@@ -1,4 +1,4 @@
-@props(['clinicName' => 'SNSU Clinic'])
+@props(['clinicName' => 'NVC Clinic'])
 @php
     $user = auth()->user();
 

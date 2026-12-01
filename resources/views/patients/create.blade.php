@@ -276,7 +276,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label">Email Address</label>
-                        <input type="email" name="email" value="{{ old('email') }}" class="form-control" placeholder="e.g. maria.delacruz@snsu.edu.ph">
+                        <input type="email" name="email" value="{{ old('email') }}" class="form-control" placeholder="e.g. maria.delacruz@nvc.edu.ph">
                     </div>
 
                     <div class="col-md-6">
