@@ -7,8 +7,10 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\SocialiteController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ClinicianController;
 use App\Http\Controllers\ClinicLogbookController;
+use App\Http\Controllers\ClinicReportController;
 use App\Http\Controllers\ClinicVisitController;
 use App\Http\Controllers\CollegeController;
 use App\Http\Controllers\DashboardController;
@@ -18,12 +20,12 @@ use App\Http\Controllers\EmergencyRecordController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\FirstAidRecordController;
 use App\Http\Controllers\GlobalSearchController;
+use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\MedicalConsultationController;
 use App\Http\Controllers\MedicalProfileController;
 use App\Http\Controllers\MedicineCategoryController;
 use App\Http\Controllers\MedicineController;
 use App\Http\Controllers\MedicineDispensingController;
-use App\Http\Controllers\MilestoneStubController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PermissionController;
@@ -174,26 +176,28 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('{dispensing}/print', 'printSlip')->name('print');
     });
 
-    Route::controller(MilestoneStubController::class)->group(function () {
-        Route::get('inventory/stock-in', 'phase3')->name('inventory.stock-in');
-        Route::get('inventory/stock-out', 'phase3')->name('inventory.stock-out');
-        Route::get('inventory/expirations', 'phase3')->name('inventory.expirations');
-        Route::get('inventory/transactions', 'phase3')->name('inventory.transactions');
-        Route::get('inventory/reports', 'phase3')->name('inventory.reports');
+    Route::controller(InventoryController::class)->prefix('inventory')->name('inventory.')->group(function () {
+        Route::get('stock-in', 'stockInForm')->name('stock-in');
+        Route::post('stock-in', 'stockInProcess')->name('stock-in.process');
+        Route::get('stock-out', 'stockOutForm')->name('stock-out');
+        Route::post('stock-out', 'stockOutProcess')->name('stock-out.process');
+        Route::get('expirations', 'expirations')->name('expirations');
+        Route::post('batches/{batch}/dispose', 'disposeBatch')->name('batches.dispose');
+        Route::get('transactions', 'transactions')->name('transactions');
+        Route::get('reports', 'reports')->name('reports');
     });
 
-    // Milestone 4 Planned: Reports, Statistics & Official Records (Scheduled Phase 4 Release)
-    Route::controller(MilestoneStubController::class)->prefix('reports/clinic')->name('reports.clinic.')->group(function () {
-        Route::get('/', 'phase4')->name('index');
-        Route::get('medical-dental-records', 'phase4')->name('medical-dental');
-        Route::get('login-records', 'phase4')->name('login-records');
-        Route::get('communicable-diseases', 'phase4')->name('communicable');
-        Route::get('non-communicable-diseases', 'phase4')->name('non-communicable');
-        Route::get('print-pdf', 'phase4')->name('print-pdf');
-        Route::get('print-medical-dental-records', 'phase4')->name('print-medical-dental-records');
-        Route::get('print-login-records', 'phase4')->name('print-login-records');
-        Route::get('print-communicable-diseases', 'phase4')->name('print-communicable-diseases');
-        Route::get('print-non-communicable-diseases', 'phase4')->name('print-non-communicable-diseases');
+    Route::controller(ClinicReportController::class)->prefix('reports/clinic')->name('reports.clinic.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('medical-dental-records', 'medicalDentalRecords')->name('medical-dental');
+        Route::get('login-records', 'loginRecords')->name('login-records');
+        Route::get('communicable-diseases', 'communicableDiseases')->name('communicable');
+        Route::get('non-communicable-diseases', 'nonCommunicableDiseases')->name('non-communicable');
+        Route::get('print-pdf', 'printPdf')->name('print-pdf');
+        Route::get('print-medical-dental-records', 'printMedicalDentalRecords')->name('print-medical-dental-records');
+        Route::get('print-login-records', 'printLoginRecords')->name('print-login-records');
+        Route::get('print-communicable-diseases', 'printCommunicableDiseases')->name('print-communicable-diseases');
+        Route::get('print-non-communicable-diseases', 'printNonCommunicableDiseases')->name('print-non-communicable-diseases');
     });
 
     Route::post('academic-years/{academicYear}/set-current', [AcademicYearController::class, 'setCurrent'])->name('academic-years.set-current');
@@ -216,6 +220,10 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::put('/', 'update')->name('update');
     });
 
-    // Milestone 4 Planned: Database Backups
-    Route::get('backups', [MilestoneStubController::class, 'phase4'])->name('backups.index');
+    Route::controller(BackupController::class)->prefix('backups')->name('backups.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('{backup}/download', 'download')->name('download');
+        Route::delete('{backup}', 'destroy')->name('destroy');
+    });
 });

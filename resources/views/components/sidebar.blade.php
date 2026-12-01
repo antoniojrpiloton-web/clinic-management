@@ -252,35 +252,28 @@
                 <i class="bi bi-boxes menu-icon"></i>
                 <span>Stock &amp; Inventory</span>
             </div>
-            <div class="d-flex align-items-center gap-1 flex-shrink-0 ms-2">
-                <i class="bi bi-lock-fill text-muted" style="font-size: 0.72rem;" title="Under Development"></i>
-                <i class="bi bi-chevron-right menu-chevron"></i>
-            </div>
+            <i class="bi bi-chevron-right menu-chevron"></i>
         </button>
         <div @class(['collapse', 'show' => $stockActive]) id="submenu-pharmacy-stock">
             <ul class="sidebar-submenu">
                 <li>
-                    <a href="{{ route('inventory.stock-in') }}" @class(['submenu-link d-flex justify-content-between align-items-center', 'active' => request()->routeIs('inventory.stock-in')])>
+                    <a href="{{ route('inventory.stock-in') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.stock-in')])>
                         <span>Receive Stock (Stock-In)</span>
-                        <i class="bi bi-lock-fill text-muted flex-shrink-0 ms-2" style="font-size: 0.65rem;"></i>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('inventory.stock-out') }}" @class(['submenu-link d-flex justify-content-between align-items-center', 'active' => request()->routeIs('inventory.stock-out')])>
+                    <a href="{{ route('inventory.stock-out') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.stock-out')])>
                         <span>Deduct Stock (Stock-Out)</span>
-                        <i class="bi bi-lock-fill text-muted flex-shrink-0 ms-2" style="font-size: 0.65rem;"></i>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('inventory.expirations') }}" @class(['submenu-link d-flex justify-content-between align-items-center', 'active' => request()->routeIs('inventory.expirations')])>
+                    <a href="{{ route('inventory.expirations') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.expirations')])>
                         <span>Expiration Monitoring</span>
-                        <i class="bi bi-lock-fill text-muted flex-shrink-0 ms-2" style="font-size: 0.65rem;"></i>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('inventory.transactions') }}" @class(['submenu-link d-flex justify-content-between align-items-center', 'active' => request()->routeIs('inventory.transactions')])>
+                    <a href="{{ route('inventory.transactions') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.transactions')])>
                         <span>Transaction Ledger</span>
-                        <i class="bi bi-lock-fill text-muted flex-shrink-0 ms-2" style="font-size: 0.65rem;"></i>
                     </a>
                 </li>
             </ul>
@@ -288,7 +281,6 @@
 
         <div class="nav-heading">REPORTS &amp; ANALYTICS</div>
 
-        {{-- Morbidity Reports (Under Development) --}}
         <button
             type="button"
             @class(['nav-dropdown-toggle', 'active' => $morbidityReportsActive])
@@ -300,35 +292,28 @@
                 <i class="bi bi-activity menu-icon"></i>
                 <span>Morbidity &amp; Surveillance</span>
             </div>
-            <div class="d-flex align-items-center gap-1 flex-shrink-0 ms-2">
-                <i class="bi bi-lock-fill text-muted" style="font-size: 0.72rem;" title="Under Development"></i>
-                <i class="bi bi-chevron-right menu-chevron"></i>
-            </div>
+            <i class="bi bi-chevron-right menu-chevron"></i>
         </button>
         <div @class(['collapse', 'show' => $morbidityReportsActive]) id="submenu-reports-morbidity">
             <ul class="sidebar-submenu">
                 <li>
-                    <a href="{{ route('reports.clinic.index') }}" @class(['submenu-link d-flex justify-content-between align-items-center', 'active' => request()->routeIs('reports.clinic.index')])>
+                    <a href="{{ route('reports.clinic.index') }}" @class(['submenu-link', 'active' => request()->routeIs('reports.clinic.index')])>
                         <span>Morbidity &amp; Utilization</span>
-                        <i class="bi bi-lock-fill text-muted flex-shrink-0 ms-2" style="font-size: 0.65rem;"></i>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('reports.clinic.communicable') }}" @class(['submenu-link d-flex justify-content-between align-items-center', 'active' => request()->routeIs('reports.clinic.communicable')])>
+                    <a href="{{ route('reports.clinic.communicable') }}" @class(['submenu-link', 'active' => request()->routeIs('reports.clinic.communicable')])>
                         <span>Communicable Diseases</span>
-                        <i class="bi bi-lock-fill text-muted flex-shrink-0 ms-2" style="font-size: 0.65rem;"></i>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('reports.clinic.non-communicable') }}" @class(['submenu-link d-flex justify-content-between align-items-center', 'active' => request()->routeIs('reports.clinic.non-communicable')])>
+                    <a href="{{ route('reports.clinic.non-communicable') }}" @class(['submenu-link', 'active' => request()->routeIs('reports.clinic.non-communicable')])>
                         <span>Non-Communicable Diseases</span>
-                        <i class="bi bi-lock-fill text-muted flex-shrink-0 ms-2" style="font-size: 0.65rem;"></i>
                     </a>
                 </li>
             </ul>
         </div>
 
-        {{-- Service Reports (Under Development) --}}
         <button
             type="button"
             @class(['nav-dropdown-toggle', 'active' => $serviceReportsActive])
@@ -340,29 +325,23 @@
                 <i class="bi bi-file-earmark-bar-graph menu-icon"></i>
                 <span>Service &amp; Inventory Logs</span>
             </div>
-            <div class="d-flex align-items-center gap-1 flex-shrink-0 ms-2">
-                <i class="bi bi-lock-fill text-muted" style="font-size: 0.72rem;" title="Under Development"></i>
-                <i class="bi bi-chevron-right menu-chevron"></i>
-            </div>
+            <i class="bi bi-chevron-right menu-chevron"></i>
         </button>
         <div @class(['collapse', 'show' => $serviceReportsActive]) id="submenu-reports-service">
             <ul class="sidebar-submenu">
                 <li>
-                    <a href="{{ route('reports.clinic.medical-dental') }}" @class(['submenu-link d-flex justify-content-between align-items-center', 'active' => request()->routeIs('reports.clinic.medical-dental')])>
+                    <a href="{{ route('reports.clinic.medical-dental') }}" @class(['submenu-link', 'active' => request()->routeIs('reports.clinic.medical-dental')])>
                         <span>Medical &amp; Dental Records</span>
-                        <i class="bi bi-lock-fill text-muted flex-shrink-0 ms-2" style="font-size: 0.65rem;"></i>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('reports.clinic.login-records') }}" @class(['submenu-link d-flex justify-content-between align-items-center', 'active' => request()->routeIs('reports.clinic.login-records')])>
+                    <a href="{{ route('reports.clinic.login-records') }}" @class(['submenu-link', 'active' => request()->routeIs('reports.clinic.login-records')])>
                         <span>Daily Log-In Records</span>
-                        <i class="bi bi-lock-fill text-muted flex-shrink-0 ms-2" style="font-size: 0.65rem;"></i>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('inventory.reports') }}" @class(['submenu-link d-flex justify-content-between align-items-center', 'active' => request()->routeIs('inventory.reports')])>
+                    <a href="{{ route('inventory.reports') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.reports')])>
                         <span>Inventory &amp; Stock Reports</span>
-                        <i class="bi bi-lock-fill text-muted flex-shrink-0 ms-2" style="font-size: 0.65rem;"></i>
                     </a>
                 </li>
             </ul>
@@ -474,7 +453,6 @@
             </ul>
         </div>
 
-        {{-- Database Backups (Under Development) --}}
         <button
             type="button"
             @class(['nav-dropdown-toggle', 'active' => $dbActive])
@@ -486,17 +464,13 @@
                 <i class="bi bi-database menu-icon"></i>
                 <span>Database</span>
             </div>
-            <div class="d-flex align-items-center gap-1 flex-shrink-0 ms-2">
-                <i class="bi bi-lock-fill text-muted" style="font-size: 0.72rem;" title="Under Development"></i>
-                <i class="bi bi-chevron-right menu-chevron"></i>
-            </div>
+            <i class="bi bi-chevron-right menu-chevron"></i>
         </button>
         <div @class(['collapse', 'show' => $dbActive]) id="submenu-db">
             <ul class="sidebar-submenu">
                 <li>
-                    <a href="{{ route('backups.index') }}" @class(['submenu-link d-flex justify-content-between align-items-center', 'active' => request()->routeIs('backups.*')])>
+                    <a href="{{ route('backups.index') }}" @class(['submenu-link', 'active' => request()->routeIs('backups.*')])>
                         <span>Backup Management</span>
-                        <i class="bi bi-lock-fill text-muted flex-shrink-0 ms-2" style="font-size: 0.65rem;"></i>
                     </a>
                 </li>
             </ul>
