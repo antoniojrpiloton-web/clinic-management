@@ -14,6 +14,8 @@ class ClinicFpdf extends FPDF
 
     protected bool $includeHeader = true;
 
+    protected bool $inHeaderFooter = false;
+
     protected bool $includeFooter = true;
 
     protected bool $officialHsdStyle = true;
@@ -45,6 +47,20 @@ class ClinicFpdf extends FPDF
     {
         $this->formTitle = $title;
         $this->formCode = $code;
+    }
+
+    public function SetFont($family, $style = '', $size = 0): void
+    {
+        $normalized = strtolower(trim((string) $family));
+        if ($normalized === 'arial' || $normalized === 'helvetica') {
+            $family = 'Times';
+        }
+
+        if (! $this->inHeaderFooter && $size >= 9.5 && $size <= 10.5) {
+            $size = 11.0;
+        }
+
+        parent::SetFont($family, $style, $size);
     }
 
     public function toggleHeader(bool $state): void
@@ -159,64 +175,70 @@ class ClinicFpdf extends FPDF
             return;
         }
 
-        if ($this->officialHsdStyle) {
-            $inst = $this->conv($this->settings['university_name'] ?? 'Surigao del Norte State University');
-            $dept = $this->conv(strtoupper((string) ($this->settings['clinic_name'] ?? 'UNIVERSITY HEALTH DEPARTMENT')));
-            $addr1 = $this->conv($this->settings['clinic_address'] ?? 'Ground Floor, Student Services Center, NVC Main Campus');
-            $addr2 = $this->conv($this->settings['university_address'] ?? ($this->settings['university_campus'] ?? 'Narciso Street, Surigao City, Surigao del Norte, Philippines'));
+        $this->inHeaderFooter = true;
 
-            $this->SetFont('Times', 'BI', 14.5);
-            $wInst = $this->GetStringWidth($inst);
-            $this->SetFont('Arial', 'B', 9.5);
-            $wDept = $this->GetStringWidth($dept);
-            $this->SetFont('Arial', '', 8.5);
-            $wAddr1 = $this->GetStringWidth($addr1);
-            $wAddr2 = $this->GetStringWidth($addr2);
-            $maxTextWidth = max($wInst, $wDept, $wAddr1, $wAddr2);
+        try {
+            if ($this->officialHsdStyle) {
+                $inst = $this->conv($this->settings['university_name'] ?? 'Surigao del Norte State University');
+                $dept = $this->conv(strtoupper((string) ($this->settings['clinic_name'] ?? 'UNIVERSITY HEALTH DEPARTMENT')));
+                $addr1 = $this->conv($this->settings['clinic_address'] ?? 'Ground Floor, Student Services Center, NVC Main Campus');
+                $addr2 = $this->conv($this->settings['university_address'] ?? ($this->settings['university_campus'] ?? 'Narciso Street, Surigao City, Surigao del Norte, Philippines'));
 
-            $this->drawHeaderBranding($maxTextWidth);
+                $this->SetFont('Times', 'BI', 14.5);
+                $wInst = $this->GetStringWidth($inst);
+                $this->SetFont('Arial', 'B', 9.5);
+                $wDept = $this->GetStringWidth($dept);
+                $this->SetFont('Arial', '', 8.5);
+                $wAddr1 = $this->GetStringWidth($addr1);
+                $wAddr2 = $this->GetStringWidth($addr2);
+                $maxTextWidth = max($wInst, $wDept, $wAddr1, $wAddr2);
 
-            $this->SetY(17);
-            $this->SetFont('Times', 'BI', 14.5);
-            $this->Cell(0, 5.5, $inst, 0, 1, 'C');
+                $this->drawHeaderBranding($maxTextWidth);
 
-            $this->SetFont('Arial', 'B', 9.5);
-            $this->Cell(0, 4.2, $dept, 0, 1, 'C');
+                $this->SetY(17);
+                $this->SetFont('Times', 'BI', 14.5);
+                $this->Cell(0, 5.5, $inst, 0, 1, 'C');
 
-            $this->SetFont('Arial', '', 8.5);
-            $this->Cell(0, 3.8, $addr1, 0, 1, 'C');
-            $this->Cell(0, 3.8, $addr2, 0, 1, 'C');
+                $this->SetFont('Arial', 'B', 9.5);
+                $this->Cell(0, 4.2, $dept, 0, 1, 'C');
 
-            $this->Ln(4);
+                $this->SetFont('Arial', '', 8.5);
+                $this->Cell(0, 3.8, $addr1, 0, 1, 'C');
+                $this->Cell(0, 3.8, $addr2, 0, 1, 'C');
 
-            return;
-        }
+                $this->Ln(4);
 
-        $uni = $this->conv($this->settings['university_name'] ?? 'SURIGAO DEL NORTE STATE UNIVERSITY');
-        $dept = $this->conv($this->settings['clinic_name'] ?? 'University Health Department');
-        $addr1 = $this->conv($this->settings['university_campus'] ?? 'Main Campus, Surigao City');
-        $addr2 = $this->conv($this->settings['university_address'] ?? 'Narciso Street, Surigao City, Surigao del Norte');
-        $contact = $this->conv(($this->settings['clinic_phone'] ?? '+63 (86) 826-0135').' | '.($this->settings['clinic_email'] ?? 'clinic@nvc.edu.ph'));
+                return;
+            }
 
-        $this->SetFont('Arial', 'B', 12);
-        $this->Cell(0, 5, $uni, 0, 1, 'C');
+            $uni = $this->conv($this->settings['university_name'] ?? 'SURIGAO DEL NORTE STATE UNIVERSITY');
+            $dept = $this->conv($this->settings['clinic_name'] ?? 'University Health Department');
+            $addr1 = $this->conv($this->settings['university_campus'] ?? 'Main Campus, Surigao City');
+            $addr2 = $this->conv($this->settings['university_address'] ?? 'Narciso Street, Surigao City, Surigao del Norte');
+            $contact = $this->conv(($this->settings['clinic_phone'] ?? '+63 (86) 826-0135').' | '.($this->settings['clinic_email'] ?? 'clinic@nvc.edu.ph'));
 
-        $this->SetFont('Arial', 'B', 10);
-        $this->Cell(0, 4.5, $dept, 0, 1, 'C');
-
-        $this->SetFont('Arial', '', 8);
-        $this->Cell(0, 3.5, "{$addr1} - {$addr2}", 0, 1, 'C');
-        $this->Cell(0, 3.5, $contact, 0, 1, 'C');
-
-        $this->SetLineWidth(0.5);
-        $this->Line(15, $this->GetY() + 2, $this->GetPageWidth() - 15, $this->GetY() + 2);
-        $this->SetLineWidth(0.2);
-        $this->Ln(6);
-
-        if ($this->formTitle !== '') {
             $this->SetFont('Arial', 'B', 12);
-            $this->Cell(0, 6, $this->conv($this->formTitle), 0, 1, 'C');
-            $this->Ln(2);
+            $this->Cell(0, 5, $uni, 0, 1, 'C');
+
+            $this->SetFont('Arial', 'B', 10);
+            $this->Cell(0, 4.5, $dept, 0, 1, 'C');
+
+            $this->SetFont('Arial', '', 8);
+            $this->Cell(0, 3.5, "{$addr1} - {$addr2}", 0, 1, 'C');
+            $this->Cell(0, 3.5, $contact, 0, 1, 'C');
+
+            $this->SetLineWidth(0.5);
+            $this->Line(15, $this->GetY() + 2, $this->GetPageWidth() - 15, $this->GetY() + 2);
+            $this->SetLineWidth(0.2);
+            $this->Ln(6);
+
+            if ($this->formTitle !== '') {
+                $this->SetFont('Arial', 'B', 12);
+                $this->Cell(0, 6, $this->conv($this->formTitle), 0, 1, 'C');
+                $this->Ln(2);
+            }
+        } finally {
+            $this->inHeaderFooter = false;
         }
     }
 
