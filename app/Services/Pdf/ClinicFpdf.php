@@ -90,7 +90,7 @@ class ClinicFpdf extends FPDF
         return null;
     }
 
-    public function drawHeaderBranding(): void
+    public function drawHeaderBranding(?float $maxTextWidth = null): void
     {
         $enabled = (bool) ($this->settings['logo_print_enabled'] ?? true);
         if (! $enabled) {
@@ -119,33 +119,38 @@ class ClinicFpdf extends FPDF
             default => $sealFile ?? $primaryFile ?? $transparentFile,
         };
 
+        $pageW = $this->GetPageWidth();
+        $gap = 6.0;
+        $textLeftEdge = $maxTextWidth !== null ? (($pageW - $maxTextWidth) / 2) : 50.0;
+        $textRightEdge = $maxTextWidth !== null ? (($pageW + $maxTextWidth) / 2) : ($pageW - 50.0);
+        $leftX = max(14.0, $textLeftEdge - $w - $gap);
+        $rightX = min($pageW - 14.0 - $w, $textRightEdge + $gap);
+        $y = 24.5 - ($w / 2);
+
         if ($position === 'dual') {
             $leftFile = $primaryFile ?? $transparentFile ?? $mainFile;
             $rightFile = $sealFile ?? $mainFile;
 
             if ($leftFile) {
-                $this->Image($leftFile, 24, 16.5, $w);
+                $this->Image($leftFile, $leftX, $y, $w);
             }
 
             if ($rightFile && $rightFile !== $leftFile) {
-                $rightX = $this->GetPageWidth() - 24 - $w;
-                $this->Image($rightFile, $rightX, 16.5, $w);
+                $this->Image($rightFile, $rightX, $y, $w);
             } elseif (! $rightFile || $rightFile === $leftFile) {
-                $this->drawHsdSeal($this->GetPageWidth() - 34, 24.5, 8.2);
+                $this->drawHsdSeal($rightX + ($w / 2), 24.5, 8.2);
             }
 
             return;
         }
 
         if ($mainFile) {
-            $x = 44 - ($w / 2);
-            $y = 24.5 - ($w / 2);
-            $this->Image($mainFile, $x, $y, $w);
+            $this->Image($mainFile, $leftX, $y, $w);
 
             return;
         }
 
-        $this->drawHsdSeal(44, 24.5, 8.2);
+        $this->drawHsdSeal($leftX + ($w / 2), 24.5, 8.2);
     }
 
     public function Header(): void
@@ -155,12 +160,21 @@ class ClinicFpdf extends FPDF
         }
 
         if ($this->officialHsdStyle) {
-            $this->drawHeaderBranding();
-
             $inst = $this->conv($this->settings['university_name'] ?? 'Surigao del Norte State University');
             $dept = $this->conv(strtoupper((string) ($this->settings['clinic_name'] ?? 'UNIVERSITY HEALTH DEPARTMENT')));
             $addr1 = $this->conv($this->settings['clinic_address'] ?? 'Ground Floor, Student Services Center, NVC Main Campus');
             $addr2 = $this->conv($this->settings['university_address'] ?? ($this->settings['university_campus'] ?? 'Narciso Street, Surigao City, Surigao del Norte, Philippines'));
+
+            $this->SetFont('Times', 'BI', 14.5);
+            $wInst = $this->GetStringWidth($inst);
+            $this->SetFont('Arial', 'B', 9.5);
+            $wDept = $this->GetStringWidth($dept);
+            $this->SetFont('Arial', '', 8.5);
+            $wAddr1 = $this->GetStringWidth($addr1);
+            $wAddr2 = $this->GetStringWidth($addr2);
+            $maxTextWidth = max($wInst, $wDept, $wAddr1, $wAddr2);
+
+            $this->drawHeaderBranding($maxTextWidth);
 
             $this->SetY(17);
             $this->SetFont('Times', 'BI', 14.5);
@@ -213,7 +227,7 @@ class ClinicFpdf extends FPDF
         }
 
         if ($this->officialHsdStyle) {
-            $this->SetY(-18);
+            $this->SetY($this->CurOrientation === 'L' ? -10 : -18);
             $this->SetFont('Arial', 'I', 7.5);
             $this->SetTextColor(40, 40, 40);
             $this->Cell(0, 4, $this->conv($this->formCode), 0, 0, 'L');

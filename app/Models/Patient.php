@@ -145,7 +145,7 @@ class Patient extends Model
 
     public function getPrimaryIdentifierAttribute(): string
     {
-        return $this->school_id_number ?: $this->patient_number;
+        return (string) ($this->school_id_number ?: ($this->patient_number ?? 'N/A'));
     }
 
     public function scopeActive(Builder $query): Builder

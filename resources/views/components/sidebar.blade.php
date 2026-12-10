@@ -74,13 +74,6 @@
                         </a>
                     </li>
                 @endcan
-                @can('patients.import')
-                    <li>
-                        <a href="{{ route('patients.import') }}" @class(['submenu-link', 'active' => request()->routeIs('patients.import')])>
-                            <span>Batch CSV Import</span>
-                        </a>
-                    </li>
-                @endcan
             </ul>
         </div>
 

@@ -1,4 +1,4 @@
-@props(['title' => 'Pharmacy POS Terminal', 'slipNumber' => null])
+@props(['title' => 'Medicine Dispensing', 'slipNumber' => null])
 @php
     $clinicName = $appSettings['clinic_name'] ?? config('app.name');
     $universityName = $appSettings['university_name'] ?? 'Northwestern Visayan Colleges';
@@ -34,7 +34,7 @@
         html, body {
             height: 100%;
             margin: 0;
-            background: #e6ebe8;
+            background: var(--app-body-bg, #f5f5f9);
             overflow-x: hidden;
         }
         @media (min-width: 992px) {
@@ -49,12 +49,12 @@
             width: 100vw;
         }
         .pos-topbar {
-            height: 52px;
+            height: 56px;
             flex-shrink: 0;
-            background: #182620;
-            color: #ffffff;
-            border-bottom: 1px solid #243830;
-            padding: 0 1rem;
+            background: var(--app-card-bg, #ffffff);
+            color: var(--app-heading-color, #232333);
+            border-bottom: 1px solid var(--app-border-color, #e6e7ec);
+            padding: 0 1.25rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -67,34 +67,34 @@
             align-items: center;
             gap: 0.6rem;
             text-decoration: none;
-            color: #ffffff;
+            color: var(--app-heading-color, #232333);
             white-space: nowrap;
         }
         .pos-brand-badge:hover {
-            color: #b5d2c1;
+            color: var(--app-primary, #696cff);
         }
         .pos-divider {
             width: 1px;
             height: 22px;
-            background: rgba(255, 255, 255, 0.16);
+            background: var(--app-border-color, #d9dee3);
         }
         .pos-slip-pill {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #dce3de;
-            font-size: 0.75rem;
-            padding: 0.2rem 0.65rem;
-            border-radius: 0.4rem;
+            background: var(--app-body-bg, #f5f5f9);
+            border: 1px solid var(--app-border-color, #d9dee3);
+            color: var(--app-body-color, #566a7f);
+            font-size: 0.76rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 0.375rem;
             font-family: var(--bs-font-monospace);
         }
         .pos-top-btn {
             display: inline-flex;
             align-items: center;
             gap: 0.35rem;
-            font-size: 0.76rem;
-            font-weight: 600;
-            padding: 0.3rem 0.7rem;
-            border-radius: 0.4rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.375rem;
             white-space: nowrap;
             text-decoration: none;
         }
@@ -116,16 +116,15 @@
     <div class="pos-shell">
         <header class="pos-topbar">
             <div class="d-flex align-items-center gap-3">
-                <a href="{{ route('dashboard') }}" class="pos-brand-badge" title="Return to Clinic Dashboard">
-                    <img src="{{ $faviconUrl }}" alt="Logo" class="rounded bg-white p-1" style="width: 30px; height: 30px; object-fit: contain;">
+                <a href="{{ route('dashboard') }}" class="pos-brand-badge" title="Back to Dashboard">
+                    <img src="{{ $faviconUrl }}" alt="Logo" class="rounded" style="width: 30px; height: 30px; object-fit: contain;">
                     <span class="fw-bold" style="font-size: 0.92rem;">{{ $clinicName }}</span>
                 </a>
 
                 <div class="pos-divider d-none d-sm-block"></div>
 
-                <span class="text-info fw-semibold small d-none d-sm-inline-flex align-items-center gap-1">
-                    <i class="bi bi-capsule-pill"></i>
-                    <span>Pharmacy POS Dispensing Terminal</span>
+                <span class="text-muted fw-semibold small d-none d-sm-inline">
+                    Medicine Dispensing
                 </span>
 
                 @if ($slipNumber)
@@ -136,20 +135,14 @@
             </div>
 
             <div class="d-flex align-items-center gap-2">
-                <span class="text-white-50 small d-none d-lg-inline-flex align-items-center gap-2 me-2">
-                    <i class="bi bi-clock text-info"></i>
-                    <span id="pos-live-clock" class="text-light fw-semibold">{{ now()->format('h:i A') }}</span>
-                    <span>&bull; {{ now()->format('M d, Y') }}</span>
-                </span>
-
-                <a href="{{ route('inventory.dispensings.index') }}" class="pos-top-btn btn btn-outline-light border-secondary text-light">
+                <a href="{{ route('inventory.dispensings.index') }}" class="pos-top-btn btn btn-outline-secondary">
                     <i class="bi bi-clock-history"></i>
-                    <span class="d-none d-sm-inline">History</span>
+                    <span class="d-none d-sm-inline">Dispensing Log</span>
                 </a>
 
-                <a href="{{ route('dashboard') }}" class="pos-top-btn btn btn-danger">
-                    <i class="bi bi-box-arrow-left"></i>
-                    <span>Exit POS</span>
+                <a href="{{ route('dashboard') }}" class="pos-top-btn btn btn-outline-primary">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Dashboard</span>
                 </a>
             </div>
         </header>
@@ -158,6 +151,8 @@
             {{ $slot }}
         </main>
     </div>
+
+    @stack('modals')
 
     @if ($flashMessages->isNotEmpty())
         <script id="flash-messages" type="application/json">@json($flashMessages)</script>

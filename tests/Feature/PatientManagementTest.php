@@ -223,4 +223,37 @@ class PatientManagementTest extends TestCase
             'section' => 'BSIT 2-C',
         ]);
     }
+
+    public function test_quick_registration_saves_patient_with_basic_info_only(): void
+    {
+        $admin = User::role(User::SUPER_ADMIN_ROLE)->first();
+
+        $response = $this->actingAs($admin)->post(route('patients.store'), [
+            'registration_mode' => 'quick',
+            'type' => 'student',
+            'first_name' => 'Miguel',
+            'last_name' => 'Reyes',
+            'gender' => 'Male',
+            'date_of_birth' => '2006-02-14',
+            'phone' => '09171234567',
+        ]);
+
+        $patient = Patient::where('first_name', 'Miguel')->where('last_name', 'Reyes')->first();
+        $this->assertNotNull($patient);
+        $response->assertRedirect(route('patients.show', $patient));
+        $this->assertEquals('Single', $patient->civil_status);
+        $this->assertEquals('active', $patient->status);
+        $this->assertNull($patient->school_id_number);
+
+        $ajaxResponse = $this->actingAs($admin)->postJson(route('patients.store'), [
+            'registration_mode' => 'quick',
+            'type' => 'employee',
+            'first_name' => 'Elena',
+            'last_name' => 'Navarro',
+            'gender' => 'Female',
+            'date_of_birth' => '1992-08-20',
+        ]);
+
+        $ajaxResponse->assertCreated()->assertJsonStructure(['id', 'text', 'patient_number', 'full_name']);
+    }
 }

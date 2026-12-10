@@ -245,16 +245,16 @@ class DentalPdfService
         $colCondW = 48.0;
         $colYesW = 10.0;
         $colNoW = 10.0;
-        $mhRowH = 3.1;
+        $mhRowH = 3.7;
 
         $doc->SetLineWidth(0.22);
-        $doc->SetFont('Arial', 'B', 6.6);
+        $doc->SetFont('Arial', 'B', 7.4);
         $doc->Rect($medHistX, $tableY, $colCondW, $mhRowH);
         $doc->Rect($medHistX + $colCondW, $tableY, $colYesW, $mhRowH);
         $doc->Rect($medHistX + $colCondW + $colYesW, $tableY, $colNoW, $mhRowH);
-        $doc->SetXY($medHistX + $colCondW, $tableY + 0.3);
-        $doc->Cell($colYesW, 2.5, 'YES', 0, 0, 'C');
-        $doc->Cell($colNoW, 2.5, 'NO', 0, 0, 'C');
+        $doc->SetXY($medHistX + $colCondW, $tableY + 0.5);
+        $doc->Cell($colYesW, 2.7, 'YES', 0, 0, 'C');
+        $doc->Cell($colNoW, 2.7, 'NO', 0, 0, 'C');
 
         $medHistoryText = strtolower(
             ($patient?->allergies ?? '').' '.
@@ -280,9 +280,9 @@ class DentalPdfService
             $doc->Rect($medHistX + $colCondW, $curMhY, $colYesW, $mhRowH);
             $doc->Rect($medHistX + $colCondW + $colYesW, $curMhY, $colNoW, $mhRowH);
 
-            $doc->SetFont('Arial', 'B', 6.6);
-            $doc->SetXY($medHistX + 1.0, $curMhY + 0.3);
-            $doc->Cell($colCondW - 2.0, 2.5, $mhRow['label'], 0, 0, 'L');
+            $doc->SetFont('Arial', 'B', 7.4);
+            $doc->SetXY($medHistX + 1.0, $curMhY + 0.5);
+            $doc->Cell($colCondW - 2.0, 2.7, $mhRow['label'], 0, 0, 'L');
 
             if ($mhRow['yes']) {
                 $this->drawCellCheckmark($doc, $medHistX + $colCondW, $curMhY, $colYesW, $mhRowH, 7.0);
@@ -379,7 +379,7 @@ class DentalPdfService
         $this->drawDentalProceduresTable($doc, $odontX, $sec3Y, $procW, $visit, $detail, $activeCol);
         $this->drawDftAndDmftIndexTables($doc, $idxX, $sec3Y, $idxW, $detail, $activeCol);
 
-        $sec4Y = $sec3Y + 51.8;
+        $sec4Y = $sec3Y + 66.0;
         $this->drawBottomSymbolsLegend($doc, $x, $sec4Y);
     }
 
@@ -570,17 +570,17 @@ class DentalPdfService
         int $activeCol
     ): void {
         $cols = self::PAGE1_YEAR_COLS;
-        $colLabelW = 33.5;
+        $colLabelW = 35.0;
         $colYearW = ($w - $colLabelW) / count($cols);
-        $rowH = 3.75;
+        $rowH = 4.05;
 
-        $doc->SetFont('Arial', 'B', 5.8);
+        $doc->SetFont('Arial', 'B', 6.4);
         $doc->Rect($x, $y, $colLabelW, $rowH);
         foreach ($cols as $idx => $colTitle) {
             $gx = $x + $colLabelW + ($idx * $colYearW);
             $doc->Rect($gx, $y, $colYearW, $rowH);
-            $doc->SetXY($gx, $y + 0.6);
-            $doc->Cell($colYearW, 2.5, $colTitle, 0, 0, 'C');
+            $doc->SetXY($gx, $y + 0.7);
+            $doc->Cell($colYearW, 2.7, $colTitle, 0, 0, 'C');
         }
 
         $perio = strtolower((string) ($detail?->periodontal_status ?? ''));
@@ -606,9 +606,9 @@ class DentalPdfService
         $curY = $y + $rowH;
         foreach ($conditions as $condRow) {
             $doc->Rect($x, $curY, $colLabelW, $rowH);
-            $doc->SetFont('Arial', 'B', 6.2);
-            $doc->SetXY($x + 0.8, $curY + 0.6);
-            $doc->Cell($colLabelW - 1.6, 2.5, $condRow['label'], 0, 0, 'L');
+            $doc->SetFont('Arial', 'B', 7.1);
+            $doc->SetXY($x + 0.8, $curY + 0.7);
+            $doc->Cell($colLabelW - 1.6, 2.7, $condRow['label'], 0, 0, 'L');
 
             foreach ($cols as $idx => $colTitle) {
                 $gx = $x + $colLabelW + ($idx * $colYearW);
@@ -639,21 +639,21 @@ class DentalPdfService
         $colProcW = 28.0;
         $colYearW = 8.2;
         $colRemW = $w - ($colProcW + (count($cols) * $colYearW));
-        $rowH = 3.55;
+        $rowH = 4.6;
 
-        $doc->SetFont('Arial', 'B', 5.8);
+        $doc->SetFont('Arial', 'B', 6.9);
         $doc->Rect($x, $tableY, $colProcW, $rowH);
         foreach ($cols as $idx => $colTitle) {
             $gx = $x + $colProcW + ($idx * $colYearW);
             $doc->Rect($gx, $tableY, $colYearW, $rowH);
-            $doc->SetXY($gx, $tableY + 0.5);
-            $doc->Cell($colYearW, 2.5, $colTitle, 0, 0, 'C');
+            $doc->SetXY($gx, $tableY + 0.9);
+            $doc->Cell($colYearW, 2.8, $colTitle, 0, 0, 'C');
         }
 
         $remX = $x + $colProcW + (count($cols) * $colYearW);
         $doc->Rect($remX, $tableY, $colRemW, $rowH);
-        $doc->SetXY($remX, $tableY + 0.5);
-        $doc->Cell($colRemW, 2.5, 'Remarks', 0, 0, 'C');
+        $doc->SetXY($remX, $tableY + 0.9);
+        $doc->Cell($colRemW, 2.8, 'Remarks', 0, 0, 'C');
 
         $procs = array_map('strtolower', (array) ($detail?->procedures ?? []));
         $hasProc = static function (string $needle) use ($procs): bool {
@@ -688,20 +688,20 @@ class DentalPdfService
         $curY = $tableY + $rowH;
         foreach ($rows as $r) {
             $doc->Rect($x, $curY, $colProcW, $rowH);
-            $doc->SetFont('Arial', 'B', 6.0);
-            $doc->SetXY($x + 0.7, $curY + 0.5);
-            $doc->Cell($colProcW - 1.2, 2.5, $r['label'], 0, 0, 'L');
+            $doc->SetFont('Arial', 'B', 7.3);
+            $doc->SetXY($x + 0.7, $curY + 0.9);
+            $doc->Cell($colProcW - 1.2, 2.8, $r['label'], 0, 0, 'L');
 
             foreach ($cols as $idx => $colTitle) {
                 $gx = $x + $colProcW + ($idx * $colYearW);
                 $doc->Rect($gx, $curY, $colYearW, $rowH);
                 if ($idx === $activeCol && $r['val'] !== '') {
                     if ($r['val'] === '/') {
-                        $this->drawCellCheckmark($doc, $gx, $curY, $colYearW, $rowH, 7.4);
+                        $this->drawCellCheckmark($doc, $gx, $curY, $colYearW, $rowH, 8.2);
                     } else {
-                        $doc->SetFont('Arial', 'B', $r['label'] === 'DATE' ? 5.2 : 6.5);
-                        $doc->SetXY($gx, $curY + 0.5);
-                        $doc->Cell($colYearW, 2.5, $doc->conv($r['val']), 0, 0, 'C');
+                        $doc->SetFont('Arial', 'B', $r['label'] === 'DATE' ? 6.4 : 7.2);
+                        $doc->SetXY($gx, $curY + 0.9);
+                        $doc->Cell($colYearW, 2.8, $doc->conv($r['val']), 0, 0, 'C');
                     }
                 }
             }
@@ -716,8 +716,8 @@ class DentalPdfService
                     $rowH,
                     $r['remark'],
                     'L',
-                    5.4,
-                    4.1,
+                    7.4,
+                    6.1,
                     $r['label'] === 'Examined by:'
                 );
             }
@@ -738,23 +738,23 @@ class DentalPdfService
         $labelW = 26.5;
         $gridX = $x + $labelW;
         $colYearW = ($w - $labelW) / count($cols);
-        $rowH = 3.5;
+        $rowH = 4.2;
 
-        $doc->SetFont('Arial', 'B', 6.2);
+        $doc->SetFont('Arial', 'B', 7.0);
         $doc->SetXY($gridX, $y);
-        $doc->Cell($w - $labelW, 3.3, 'dft Index', 0, 1, 'C');
+        $doc->Cell($w - $labelW, 3.5, 'dft Index', 0, 1, 'C');
 
-        $t1Y = $y + 3.5;
+        $t1Y = $y + 3.7;
         $doc->SetXY($x, $t1Y);
-        $doc->SetFont('Arial', 'B', 6.0);
+        $doc->SetFont('Arial', 'B', 6.6);
         $doc->Cell($labelW, $rowH, 'TEMPORARY TEETH', 0, 0, 'L');
 
-        $doc->SetFont('Arial', 'B', 5.6);
+        $doc->SetFont('Arial', 'B', 6.3);
         foreach ($cols as $idx => $colTitle) {
             $gx = $gridX + ($idx * $colYearW);
             $doc->Rect($gx, $t1Y, $colYearW, $rowH);
-            $doc->SetXY($gx, $t1Y + 0.5);
-            $doc->Cell($colYearW, 2.5, $colTitle, 0, 0, 'C');
+            $doc->SetXY($gx, $t1Y + 0.7);
+            $doc->Cell($colYearW, 2.8, $colTitle, 0, 0, 'C');
         }
 
         $primChart = (array) ($detail?->primary_tooth_chart ?? []);
@@ -771,40 +771,40 @@ class DentalPdfService
 
         $curY = $t1Y + $rowH;
         foreach ($dftRows as $idx => $dRow) {
-            $doc->SetFont('Arial', $idx === 0 ? 'B' : '', 6.0);
-            $doc->SetXY($x, $curY + 0.5);
-            $doc->Cell($labelW, 2.5, $dRow['label'], 0, 0, 'L');
+            $doc->SetFont('Arial', $idx === 0 ? 'B' : '', 7.0);
+            $doc->SetXY($x, $curY + 0.7);
+            $doc->Cell($labelW, 2.8, $dRow['label'], 0, 0, 'L');
 
             if ($idx > 0) {
                 foreach ($cols as $cIdx => $colTitle) {
                     $gx = $gridX + ($cIdx * $colYearW);
                     $doc->Rect($gx, $curY, $colYearW, $rowH);
                     if ($cIdx === $activeCol && $dRow['val'] !== '') {
-                        $doc->SetFont('Arial', 'B', 6.2);
-                        $doc->SetXY($gx, $curY + 0.5);
-                        $doc->Cell($colYearW, 2.5, $dRow['val'], 0, 0, 'C');
+                        $doc->SetFont('Arial', 'B', 7.2);
+                        $doc->SetXY($gx, $curY + 0.7);
+                        $doc->Cell($colYearW, 2.8, $dRow['val'], 0, 0, 'C');
                     }
                 }
             }
             $curY += $rowH;
         }
 
-        $t2HeaderY = $curY + 2.2;
-        $doc->SetFont('Arial', 'B', 6.2);
+        $t2HeaderY = $curY + 2.4;
+        $doc->SetFont('Arial', 'B', 7.2);
         $doc->SetXY($gridX, $t2HeaderY);
-        $doc->Cell($w - $labelW, 3.3, 'DMFMT Index', 0, 1, 'C');
+        $doc->Cell($w - $labelW, 3.5, 'DMFMT Index', 0, 1, 'C');
 
-        $t2Y = $t2HeaderY + 3.5;
+        $t2Y = $t2HeaderY + 3.7;
         $doc->SetXY($x, $t2Y);
-        $doc->SetFont('Arial', 'B', 6.0);
+        $doc->SetFont('Arial', 'B', 6.8);
         $doc->Cell($labelW, $rowH, 'PERMANENT TEETH', 0, 0, 'L');
 
-        $doc->SetFont('Arial', 'B', 5.6);
+        $doc->SetFont('Arial', 'B', 6.4);
         foreach ($cols as $idx => $colTitle) {
             $gx = $gridX + ($idx * $colYearW);
             $doc->Rect($gx, $t2Y, $colYearW, $rowH);
-            $doc->SetXY($gx, $t2Y + 0.5);
-            $doc->Cell($colYearW, 2.5, $colTitle, 0, 0, 'C');
+            $doc->SetXY($gx, $t2Y + 0.7);
+            $doc->Cell($colYearW, 2.8, $colTitle, 0, 0, 'C');
         }
 
         $d = (int) ($detail?->dmft_decayed ?? 0);
@@ -824,18 +824,18 @@ class DentalPdfService
 
         $curY = $t2Y + $rowH;
         foreach ($dmftRows as $idx => $mRow) {
-            $doc->SetFont('Arial', $idx === 0 || $idx >= 4 ? 'B' : '', 6.0);
-            $doc->SetXY($x, $curY + 0.5);
-            $doc->Cell($labelW, 2.5, $mRow['label'], 0, 0, 'L');
+            $doc->SetFont('Arial', $idx === 0 || $idx >= 4 ? 'B' : '', 7.0);
+            $doc->SetXY($x, $curY + 0.7);
+            $doc->Cell($labelW, 2.8, $mRow['label'], 0, 0, 'L');
 
             if ($idx > 0) {
                 foreach ($cols as $cIdx => $colTitle) {
                     $gx = $gridX + ($cIdx * $colYearW);
                     $doc->Rect($gx, $curY, $colYearW, $rowH);
                     if ($cIdx === $activeCol && $mRow['val'] !== '') {
-                        $doc->SetFont('Arial', 'B', 6.2);
-                        $doc->SetXY($gx, $curY + 0.5);
-                        $doc->Cell($colYearW, 2.5, $mRow['val'], 0, 0, 'C');
+                        $doc->SetFont('Arial', 'B', 7.2);
+                        $doc->SetXY($gx, $curY + 0.7);
+                        $doc->Cell($colYearW, 2.8, $mRow['val'], 0, 0, 'C');
                     }
                 }
             }
@@ -893,35 +893,35 @@ class DentalPdfService
             'R - Referred',
         ];
 
-        $doc->SetFont('Arial', 'B', 5.8);
-        $ly = $y + 3.8;
+        $doc->SetFont('Arial', 'B', 6.5);
+        $ly = $y + 4.0;
         foreach ($leftCol1 as $i => $line) {
-            $doc->SetXY($col1X, $ly + ($i * 2.9));
-            $doc->Cell(52.0, 2.6, $line, 0, 0, 'L');
+            $doc->SetXY($col1X, $ly + ($i * 3.4));
+            $doc->Cell(52.0, 3.0, $line, 0, 0, 'L');
         }
         foreach ($leftCol2 as $i => $line) {
-            $doc->SetXY($col2X, $ly + ($i * 2.9));
-            $doc->Cell(52.0, 2.6, $line, 0, 0, 'L');
+            $doc->SetXY($col2X, $ly + ($i * 3.4));
+            $doc->Cell(52.0, 3.0, $line, 0, 0, 'L');
         }
         foreach ($rightCol1 as $i => $line) {
-            $doc->SetXY($col3X, $ly + ($i * 2.9));
-            $doc->Cell(38.0, 2.6, $line, 0, 0, 'L');
+            $doc->SetXY($col3X, $ly + ($i * 3.4));
+            $doc->Cell(38.0, 3.0, $line, 0, 0, 'L');
         }
         foreach ($rightCol2 as $i => $line) {
-            $doc->SetXY($col4X, $ly + ($i * 2.9));
-            $doc->Cell(38.0, 2.6, $line, 0, 0, 'L');
+            $doc->SetXY($col4X, $ly + ($i * 3.4));
+            $doc->Cell(38.0, 3.0, $line, 0, 0, 'L');
         }
 
-        $artY = $ly + (4 * 2.9) + 1.8;
-        $doc->SetFont('Arial', 'B', 6.8);
+        $artY = $ly + (4 * 3.4) + 2.0;
+        $doc->SetFont('Arial', 'B', 7.2);
         $doc->SetXY($col3X, $artY);
-        $doc->Cell(60.0, 3.2, 'ARTIFICIAL RESTORATION', 0, 1, 'L');
+        $doc->Cell(60.0, 3.4, 'ARTIFICIAL RESTORATION', 0, 1, 'L');
 
-        $doc->SetFont('Arial', 'B', 5.8);
-        $doc->SetXY($col3X, $artY + 3.3);
-        $doc->Cell(42.0, 2.6, 'JC - Jacket Crown', 0, 1, 'L');
-        $doc->SetXY($col3X, $artY + 6.1);
-        $doc->Cell(42.0, 2.6, 'I - Inlay', 0, 1, 'L');
+        $doc->SetFont('Arial', 'B', 6.5);
+        $doc->SetXY($col3X, $artY + 3.6);
+        $doc->Cell(42.0, 3.0, 'JC - Jacket Crown', 0, 1, 'L');
+        $doc->SetXY($col3X, $artY + 6.8);
+        $doc->Cell(42.0, 3.0, 'I - Inlay', 0, 1, 'L');
     }
 
     protected function renderGeneralHealthExaminationPage(
@@ -1020,14 +1020,14 @@ class DentalPdfService
 
         $doc->SetLineWidth(0.22);
         $doc->Rect($x, $gridY, $labelColW, $topHeaderH + $subHeaderH);
-        $doc->SetFont('Arial', 'B', 6.8);
+        $doc->SetFont('Arial', 'B', 7.6);
         $doc->SetXY($x + 1.0, $gridY + 4.6);
-        $doc->Cell($labelColW - 2.0, 3.0, 'CLINICAL PARAMETERS', 0, 0, 'L');
+        $doc->Cell($labelColW - 2.0, 3.2, 'CLINICAL PARAMETERS', 0, 0, 'L');
 
         foreach ($yearCols as $idx => $yTitle) {
             $gx = $x + $labelColW + ($idx * $yearW);
             $doc->Rect($gx, $gridY, $yearW, $topHeaderH);
-            $doc->SetFont('Arial', 'B', 6.6);
+            $doc->SetFont('Arial', 'B', 7.2);
             $doc->SetXY($gx, $gridY + 0.7);
             $doc->Cell($yearW, 2.8, $yTitle, 0, 0, 'C');
 
@@ -1035,7 +1035,7 @@ class DentalPdfService
             $doc->Rect($gx, $subY, $findW, $subHeaderH);
             $doc->Rect($gx + $findW, $subY, $intvW, $subHeaderH);
 
-            $doc->SetFont('Arial', 'B', 5.8);
+            $doc->SetFont('Arial', 'B', 6.6);
             $doc->SetXY($gx, $subY + 2.6);
             $doc->Cell($findW, 2.8, 'Findings', 0, 0, 'C');
             $doc->SetXY($gx + $findW, $subY + 2.6);
@@ -1048,22 +1048,22 @@ class DentalPdfService
         $wtStr = $visit->weight_kg ? $visit->weight_kg.' kg' : '';
 
         $examRows = [
-            ['label' => 'Date of Examination', 'h' => 4.2, 'finding' => $visit->visit_date->format('m/d/Y'), 'interv' => ''],
-            ['label' => 'Temperature/BP', 'h' => 4.2, 'finding' => $tempBp, 'interv' => ''],
-            ['label' => 'Heart Rate/Pulse Rate/Respiratory Rate', 'h' => 4.2, 'finding' => $hrPrRr, 'interv' => ''],
-            ['label' => 'Height', 'h' => 4.2, 'finding' => $htStr, 'interv' => ''],
-            ['label' => 'Weight', 'h' => 4.2, 'finding' => $wtStr, 'interv' => ''],
-            ['label' => 'Nutritional Status ( NS )', 'h' => 4.2, 'finding' => 'a', 'interv' => ''],
-            ['label' => "Visual Acuity ( Snellen's )\na.N RT b. N Lft c. AbN Rt. d. AbN Lft", 'h' => 6.4, 'finding' => 'a, b', 'interv' => ''],
-            ['label' => "Hearing ( Tuning Fork )\na.N RT b. N Lft c. AbN Rt. d. AbN Lft", 'h' => 6.4, 'finding' => 'a, b', 'interv' => ''],
-            ['label' => 'Skin/ Scalp', 'h' => 4.2, 'finding' => 'a', 'interv' => ''],
-            ['label' => 'Eyes/Ears/Nose', 'h' => 4.2, 'finding' => 'a, b, c', 'interv' => ''],
-            ['label' => 'Mouth/Throat/Neck', 'h' => 4.2, 'finding' => 'i', 'interv' => 'e'],
-            ['label' => 'Lungs/Heart', 'h' => 4.2, 'finding' => 'a, b', 'interv' => ''],
-            ['label' => 'Abdomen/Genitalia', 'h' => 4.2, 'finding' => 'a, b', 'interv' => ''],
-            ['label' => 'Spine/Extremities', 'h' => 4.2, 'finding' => 'a, b, c', 'interv' => ''],
-            ['label' => 'Other, Specify', 'h' => 4.2, 'finding' => (string) ($detail?->anesthesia_used ?? ''), 'interv' => ''],
-            ['label' => 'Examined by:', 'h' => 4.2, 'finding' => (string) ($visit->clinician?->name ?? 'Dentist'), 'interv' => ''],
+            ['label' => 'Date of Examination', 'h' => 4.8, 'finding' => $visit->visit_date->format('m/d/Y'), 'interv' => ''],
+            ['label' => 'Temperature/BP', 'h' => 4.8, 'finding' => $tempBp, 'interv' => ''],
+            ['label' => 'Heart Rate/Pulse Rate/Respiratory Rate', 'h' => 4.8, 'finding' => $hrPrRr, 'interv' => ''],
+            ['label' => 'Height', 'h' => 4.8, 'finding' => $htStr, 'interv' => ''],
+            ['label' => 'Weight', 'h' => 4.8, 'finding' => $wtStr, 'interv' => ''],
+            ['label' => 'Nutritional Status ( NS )', 'h' => 4.8, 'finding' => 'a', 'interv' => ''],
+            ['label' => "Visual Acuity ( Snellen's )\na.N RT b. N Lft c. AbN Rt. d. AbN Lft", 'h' => 6.8, 'finding' => 'a, b', 'interv' => ''],
+            ['label' => "Hearing ( Tuning Fork )\na.N RT b. N Lft c. AbN Rt. d. AbN Lft", 'h' => 6.8, 'finding' => 'a, b', 'interv' => ''],
+            ['label' => 'Skin/ Scalp', 'h' => 4.8, 'finding' => 'a', 'interv' => ''],
+            ['label' => 'Eyes/Ears/Nose', 'h' => 4.8, 'finding' => 'a, b, c', 'interv' => ''],
+            ['label' => 'Mouth/Throat/Neck', 'h' => 4.8, 'finding' => 'i', 'interv' => 'e'],
+            ['label' => 'Lungs/Heart', 'h' => 4.8, 'finding' => 'a, b', 'interv' => ''],
+            ['label' => 'Abdomen/Genitalia', 'h' => 4.8, 'finding' => 'a, b', 'interv' => ''],
+            ['label' => 'Spine/Extremities', 'h' => 4.8, 'finding' => 'a, b, c', 'interv' => ''],
+            ['label' => 'Other, Specify', 'h' => 5.8, 'finding' => (string) ($detail?->anesthesia_used ?? ''), 'interv' => ''],
+            ['label' => 'Examined by:', 'h' => 5.8, 'finding' => (string) ($visit->clinician?->name ?? 'Dentist'), 'interv' => ''],
         ];
 
         $curY = $gridY + $topHeaderH + $subHeaderH;
@@ -1071,13 +1071,13 @@ class DentalPdfService
             $rh = $eRow['h'];
             $doc->Rect($x, $curY, $labelColW, $rh);
 
-            $doc->SetFont('Arial', 'B', 6.2);
+            $doc->SetFont('Arial', 'B', 7.3);
             if (str_contains($eRow['label'], "\n")) {
                 $doc->SetXY($x + 0.8, $curY + 0.5);
-                $doc->MultiCell($labelColW - 1.6, 2.7, $eRow['label'], 0, 'L');
+                $doc->MultiCell($labelColW - 1.6, 3.0, $eRow['label'], 0, 'L');
             } else {
-                $doc->SetXY($x + 0.8, $curY + (($rh - 2.8) / 2));
-                $doc->Cell($labelColW - 1.6, 2.8, $eRow['label'], 0, 0, 'L');
+                $doc->SetXY($x + 0.8, $curY + (($rh - 3.0) / 2));
+                $doc->Cell($labelColW - 1.6, 3.0, $eRow['label'], 0, 0, 'L');
             }
 
             foreach ($yearCols as $idx => $yTitle) {
@@ -1095,8 +1095,8 @@ class DentalPdfService
                             $rh,
                             $eRow['finding'],
                             'C',
-                            5.6,
-                            4.2,
+                            7.4,
+                            6.0,
                             $eRow['label'] === 'Examined by:'
                         );
                     }
@@ -1109,8 +1109,8 @@ class DentalPdfService
                             $rh,
                             $eRow['interv'],
                             'C',
-                            5.6,
-                            4.2
+                            7.4,
+                            6.0
                         );
                     }
                 }
@@ -1137,14 +1137,14 @@ class DentalPdfService
             'Remarks /Intervention',
         ];
 
-        $headerH = 4.0;
+        $headerH = 4.6;
         $cx = $x;
-        $doc->SetFont('Arial', 'B', 5.8);
+        $doc->SetFont('Arial', 'B', 6.7);
         foreach ($headers as $idx => $hText) {
             $cw = $colWidths[$idx];
             $doc->Rect($cx, $y, $cw, $headerH);
-            $doc->SetXY($cx + 0.4, $y + 0.7);
-            $doc->Cell($cw - 0.8, 2.6, $hText, 0, 0, 'L');
+            $doc->SetXY($cx + 0.4, $y + 0.8);
+            $doc->Cell($cw - 0.8, 3.0, $hText, 0, 0, 'L');
             $cx += $cw;
         }
 
@@ -1163,7 +1163,7 @@ class DentalPdfService
         ];
 
         $curY = $y + $headerH;
-        $doc->SetFont('Arial', 'B', 5.5);
+        $doc->SetFont('Arial', 'B', 6.5);
 
         foreach ($matrixRows as $rCells) {
             $maxLines = 1;
@@ -1175,15 +1175,15 @@ class DentalPdfService
                     }
                 }
             }
-            $rowH = max(3.6, ($maxLines * 2.5) + 0.8);
+            $rowH = max(4.0, ($maxLines * 2.8) + 1.0);
 
             $cx = $x;
             foreach ($rCells as $idx => $cellText) {
                 $cw = $colWidths[$idx];
                 $doc->Rect($cx, $curY, $cw, $rowH);
                 if ($cellText !== '') {
-                    $doc->SetXY($cx + 0.5, $curY + 0.4);
-                    $doc->MultiCell($cw - 1.0, 2.4, $cellText, 0, 'L');
+                    $doc->SetXY($cx + 0.5, $curY + 0.5);
+                    $doc->MultiCell($cw - 1.0, 2.7, $cellText, 0, 'L');
                 }
                 $cx += $cw;
             }

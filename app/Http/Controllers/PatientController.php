@@ -212,20 +212,22 @@ class PatientController extends Controller implements HasMiddleware
         return view('patients.create', compact('defaultType', 'colleges', 'programs', 'academicYears'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $type = $request->input('type', 'student');
+        $isQuick = $request->input('registration_mode', 'full') === 'quick';
 
         $rules = [
+            'registration_mode' => ['nullable', 'in:quick,full'],
             'type' => ['required', 'in:student,employee'],
-            'school_id_number' => ['required', 'string', 'max:50', 'unique:patients,school_id_number'],
+            'school_id_number' => [$isQuick ? 'nullable' : 'required', 'string', 'max:50', 'unique:patients,school_id_number'],
             'first_name' => ['required', 'string', 'max:60'],
             'middle_name' => ['nullable', 'string', 'max:60'],
             'last_name' => ['required', 'string', 'max:60'],
             'suffix' => ['nullable', 'string', 'max:15'],
             'gender' => ['required', 'in:Male,Female,Other'],
             'date_of_birth' => ['required', 'date', 'before:today'],
-            'civil_status' => ['required', 'string', 'max:30'],
+            'civil_status' => [$isQuick ? 'nullable' : 'required', 'string', 'max:30'],
             'blood_type' => ['nullable', 'string', 'max:10'],
             'email' => ['nullable', 'email', 'max:120'],
             'phone' => ['nullable', 'string', 'max:35'],
@@ -240,21 +242,21 @@ class PatientController extends Controller implements HasMiddleware
 
         if ($type === 'student') {
             $rules += [
-                'college_id' => ['required', 'exists:colleges,id'],
-                'program_id' => ['required', 'exists:programs,id'],
+                'college_id' => [$isQuick ? 'nullable' : 'required', 'exists:colleges,id'],
+                'program_id' => [$isQuick ? 'nullable' : 'required', 'exists:programs,id'],
                 'academic_year_id' => ['nullable', 'exists:academic_years,id'],
-                'year_level' => ['required', 'string', 'max:30'],
+                'year_level' => [$isQuick ? 'nullable' : 'required', 'string', 'max:30'],
                 'section' => ['nullable', 'string', 'max:50'],
-                'enrollment_status' => ['required', 'string', 'max:30'],
+                'enrollment_status' => [$isQuick ? 'nullable' : 'required', 'string', 'max:30'],
             ];
         } else {
             $rules += [
                 'college_id' => ['nullable', 'exists:colleges,id'],
                 'office_department' => ['nullable', 'string', 'max:120'],
-                'employment_classification' => ['required', 'string', 'max:50'],
-                'category' => ['required', 'in:Faculty,Non-Teaching / Staff'],
-                'position' => ['required', 'string', 'max:120'],
-                'employment_status' => ['required', 'string', 'max:30'],
+                'employment_classification' => [$isQuick ? 'nullable' : 'required', 'string', 'max:50'],
+                'category' => [$isQuick ? 'nullable' : 'required', 'in:Faculty,Non-Teaching / Staff'],
+                'position' => [$isQuick ? 'nullable' : 'required', 'string', 'max:120'],
+                'employment_status' => [$isQuick ? 'nullable' : 'required', 'string', 'max:30'],
             ];
         }
 
@@ -267,17 +269,37 @@ class PatientController extends Controller implements HasMiddleware
         );
 
         if ($duplicate) {
+            $dupMessage = "A patient record already exists for {$duplicate->full_name} born on {$duplicate->date_of_birth->format('M d, Y')}.";
+
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'message' => $dupMessage,
+                    'errors' => ['first_name' => [$dupMessage]],
+                ], 422);
+            }
+
             return back()->withInput()->withErrors([
-                'first_name' => "A patient record already exists for {$duplicate->full_name} born on {$duplicate->date_of_birth->format('M d, Y')}.",
+                'first_name' => $dupMessage,
             ]);
         }
 
+        unset($validated['registration_mode']);
         $validated['patient_number'] = Patient::generatePatientNumber();
-        $validated['status'] = $validated['status'] ?? 'active';
+        $validated['civil_status'] = ($validated['civil_status'] ?? null) ?: 'Single';
+        $validated['status'] = ($validated['status'] ?? null) ?: 'active';
 
         $patient = Patient::create($validated);
 
         $this->auditLogger->log('created', "Added new patient {$patient->full_name} ({$patient->primary_identifier})", $patient);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'id' => $patient->id,
+                'text' => "{$patient->full_name} ({$patient->primary_identifier} • ".ucfirst($patient->type).')',
+                'patient_number' => $patient->patient_number,
+                'full_name' => $patient->full_name,
+            ], 201);
+        }
 
         return redirect()->route('patients.show', $patient)
             ->with('success', "Patient record for {$patient->full_name} registered successfully.");

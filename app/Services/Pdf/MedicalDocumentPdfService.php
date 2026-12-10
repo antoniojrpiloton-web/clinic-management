@@ -1619,8 +1619,8 @@ class MedicalDocumentPdfService
         $wTotal = 19.0;
         $headerH = 7.8;
 
-        $availableBodyH = 175.0 - ($yStart + $headerH);
-        $rowH = min(5.4, max(3.8, $availableBodyH / max(1, $totalDataRows + 1)));
+        $availableBodyH = 170.0 - ($yStart + $headerH);
+        $rowH = min(5.4, max(3.6, $availableBodyH / max(1, $totalDataRows + 1)));
         $cellTextOffsetY = max(0.5, ($rowH - 3.2) / 2);
         $valFontSize = $rowH < 4.5 ? 6.8 : 7.5;
 
@@ -1658,7 +1658,7 @@ class MedicalDocumentPdfService
         $doc->Rect($xStart, $bodyStartY, $wYear, $yearColH, 'DF');
         $doc->SetFont('Arial', 'B', 7.2);
         $doc->SetXY($xStart, $bodyStartY + $yearColH - $rowH + $cellTextOffsetY);
-        $doc->Cell($wYear, 3.2, "{$year}.0", 0, 0, 'L');
+        $doc->Cell($wYear, 3.2, (string) $year, 0, 0, 'C');
 
         $curY = $bodyStartY;
         foreach ($groups as $g) {
@@ -1734,7 +1734,7 @@ class MedicalDocumentPdfService
         $doc->SetXY($mx, $curY + $cellTextOffsetY);
         $doc->Cell($wTotal - 1.2, 3.2, (string) ($matrix['grand_total'] ?? 0), 0, 0, 'R');
 
-        $this->drawAnnualReportSignatories($doc, $settings, $xStart, $curY + $rowH + 4.5);
+        $this->drawAnnualReportSignatories($doc, $settings, $xStart, $curY + $rowH + 3.5);
 
         return $doc;
     }
@@ -1768,7 +1768,7 @@ class MedicalDocumentPdfService
         $wTotal = 18.0;
         $headerH = 8.0;
 
-        $availableBodyH = 175.0 - ($yStart + $headerH);
+        $availableBodyH = 170.0 - ($yStart + $headerH);
         $rowH = min(6.2, max(4.0, $availableBodyH / max(1, $rowCount + 1)));
         $cellTextOffsetY = max(0.6, ($rowH - 3.4) / 2);
         $valFontSize = $rowH < 4.8 ? 7.2 : 7.8;
@@ -1864,7 +1864,7 @@ class MedicalDocumentPdfService
         $doc->SetXY($mx, $curY + $cellTextOffsetY);
         $doc->Cell($wTotal, 3.4, (string) ($loginData['grand_total'] ?? 0), 0, 0, 'C');
 
-        $this->drawAnnualReportSignatories($doc, $settings, $xStart + 6.0, $curY + $rowH + 5.0);
+        $this->drawAnnualReportSignatories($doc, $settings, $xStart + 6.0, $curY + $rowH + 3.5);
 
         return $doc;
     }
@@ -1903,7 +1903,7 @@ class MedicalDocumentPdfService
         $doc->SetX($x + 95);
         $doc->Cell(75, 4.2, 'Noted by:', 0, 1, 'L');
 
-        $sigY = $y + 11.0;
+        $sigY = $y + 9.0;
         $doc->SetXY($x, $sigY);
         $doc->SetFont('Arial', 'B', 9.0);
         $doc->Cell(65, 4.2, $doc->conv(strtoupper($nurseName)), 0, 0, 'L');

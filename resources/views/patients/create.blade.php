@@ -32,6 +32,31 @@
 
     <form method="POST" action="{{ route('patients.store') }}" novalidate>
         @csrf
+        @php
+            $regMode = old('registration_mode', request()->query('mode', 'quick'));
+        @endphp
+
+        <div class="card mb-4 border bg-light-subtle">
+            <div class="card-body py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <div class="fw-bold text-dark"><i class="bi bi-person-plus-fill text-primary me-2"></i>Registration Mode</div>
+                    <small class="text-muted" id="reg-mode-hint">
+                        {{ $regMode === 'quick' ? 'Quick Mode: Basic info only — you can complete full academic, address, and medical history later.' : 'Full Mode: Complete demographic, academic/employment, emergency contact, and health background.' }}
+                    </small>
+                </div>
+                <div class="btn-group" role="group" aria-label="Registration Mode">
+                    <input type="radio" class="btn-check" name="registration_mode" id="reg_mode_quick" value="quick" @checked($regMode === 'quick') autocomplete="off">
+                    <label class="btn btn-outline-primary btn-sm px-3 py-2 fw-semibold" for="reg_mode_quick">
+                        <i class="bi bi-person-plus me-1"></i> Quick (Basic Info)
+                    </label>
+
+                    <input type="radio" class="btn-check" name="registration_mode" id="reg_mode_full" value="full" @checked($regMode === 'full') autocomplete="off">
+                    <label class="btn btn-outline-secondary btn-sm px-3 py-2 fw-semibold" for="reg_mode_full">
+                        <i class="bi bi-card-checklist me-1"></i> Full Details
+                    </label>
+                </div>
+            </div>
+        </div>
 
         <div class="card mb-4 border">
             <div class="card-header bg-white d-flex align-items-center justify-content-between py-3">
@@ -54,18 +79,18 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label required" id="label-school-id">
+                        <label class="form-label {{ $regMode === 'full' ? 'required' : '' }}" id="label-school-id">
                             {{ old('type', $defaultType) === 'employee' ? 'Employee ID Number' : 'Student ID Number' }}
                         </label>
-                        <input type="text" name="school_id_number" id="school_id_number" value="{{ old('school_id_number') }}" class="form-control" placeholder="e.g. 2024-00123" required>
+                        <input type="text" name="school_id_number" id="school_id_number" value="{{ old('school_id_number') }}" class="form-control" placeholder="e.g. 2024-00123 (Optional in Quick Mode)">
                         @error('school_id_number')
                             <div class="text-danger small mt-1">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-6 full-mode-only {{ $regMode === 'quick' ? 'd-none' : '' }}">
                         <label class="form-label required">Record Status</label>
-                        <select name="status" class="form-select" required>
+                        <select name="status" class="form-select">
                             <option value="active" @selected(old('status', 'active') === 'active')>Active</option>
                             <option value="inactive" @selected(old('status') === 'inactive')>Inactive</option>
                             <option value="archived" @selected(old('status') === 'archived')>Archived</option>
@@ -78,7 +103,7 @@
             </div>
         </div>
 
-        <div id="section-student" class="card mb-4 border {{ old('type', $defaultType) === 'employee' ? 'd-none' : '' }}">
+        <div id="section-student" class="card mb-4 border full-mode-only {{ ($regMode === 'quick' || old('type', $defaultType) === 'employee') ? 'd-none' : '' }}">
             <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
                 <i class="bi bi-mortarboard text-primary"></i>
                 <span class="fw-bold text-dark">Academic Enrollment Details</span>
@@ -146,7 +171,7 @@
             </div>
         </div>
 
-        <div id="section-employee" class="card mb-4 border {{ old('type', $defaultType) === 'employee' ? '' : 'd-none' }}">
+        <div id="section-employee" class="card mb-4 border full-mode-only {{ ($regMode === 'quick' || old('type', $defaultType) !== 'employee') ? 'd-none' : '' }}">
             <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
                 <i class="bi bi-briefcase text-primary"></i>
                 <span class="fw-bold text-dark">Employment &amp; Department Details</span>
@@ -254,9 +279,9 @@
                         @enderror
                     </div>
 
-                    <div class="col-md-3">
+                    <div class="col-md-3 full-mode-only {{ $regMode === 'quick' ? 'd-none' : '' }}">
                         <label class="form-label required">Civil Status</label>
-                        <select name="civil_status" class="form-select" required>
+                        <select name="civil_status" class="form-select">
                             <option value="Single" @selected(old('civil_status', 'Single') === 'Single')>Single</option>
                             <option value="Married" @selected(old('civil_status') === 'Married')>Married</option>
                             <option value="Widowed" @selected(old('civil_status') === 'Widowed')>Widowed</option>
@@ -264,7 +289,7 @@
                         </select>
                     </div>
 
-                    <div class="col-md-3">
+                    <div class="col-md-3 full-mode-only {{ $regMode === 'quick' ? 'd-none' : '' }}">
                         <label class="form-label">Blood Type</label>
                         <select name="blood_type" class="form-select">
                             <option value="">Unknown</option>
@@ -274,17 +299,17 @@
                         </select>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-6 full-mode-only {{ $regMode === 'quick' ? 'd-none' : '' }}">
                         <label class="form-label">Email Address</label>
                         <input type="email" name="email" value="{{ old('email') }}" class="form-control" placeholder="e.g. maria.delacruz@nvc.edu.ph">
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label">Phone / Mobile</label>
+                        <label class="form-label">Phone / Mobile (Optional)</label>
                         <input type="text" name="phone" value="{{ old('phone') }}" class="form-control" placeholder="+63 9XX XXX XXXX">
                     </div>
 
-                    <div class="col-12">
+                    <div class="col-12 full-mode-only {{ $regMode === 'quick' ? 'd-none' : '' }}">
                         <label class="form-label">Residential Address</label>
                         <input type="text" name="address" value="{{ old('address') }}" class="form-control" placeholder="House/Bldg No., Street, Barangay, City/Municipality, Province">
                     </div>
@@ -292,7 +317,7 @@
             </div>
         </div>
 
-        <div class="card mb-4 border">
+        <div class="card mb-4 border full-mode-only {{ $regMode === 'quick' ? 'd-none' : '' }}">
             <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
                 <i class="bi bi-telephone text-primary"></i>
                 <span class="fw-bold text-dark">Emergency Contact</span>
@@ -317,7 +342,7 @@
             </div>
         </div>
 
-        <div class="card mb-4 border">
+        <div class="card mb-4 border full-mode-only {{ $regMode === 'quick' ? 'd-none' : '' }}">
             <div class="card-header bg-white d-flex align-items-center gap-2 py-3">
                 <i class="bi bi-heart-pulse text-primary"></i>
                 <span class="fw-bold text-dark">Initial Health Background</span>
@@ -350,6 +375,10 @@
     @pushOnce('scripts', 'patient-form-script')
         <script>
             document.addEventListener('DOMContentLoaded', () => {
+                const radioQuick = document.getElementById('reg_mode_quick');
+                const radioFull = document.getElementById('reg_mode_full');
+                const fullOnlyEls = document.querySelectorAll('.full-mode-only');
+                const regModeHint = document.getElementById('reg-mode-hint');
                 const radioStudent = document.getElementById('type_student');
                 const radioEmployee = document.getElementById('type_employee');
                 const secStudent = document.getElementById('section-student');
@@ -357,23 +386,47 @@
                 const labelId = document.getElementById('label-school-id');
                 const inputId = document.getElementById('school_id_number');
 
-                function togglePatientType() {
-                    const isEmployee = radioEmployee.checked;
-                    if (isEmployee) {
-                        secStudent.classList.add('d-none');
-                        secEmployee.classList.remove('d-none');
-                        labelId.innerText = 'Employee ID Number';
-                        inputId.placeholder = 'e.g. EMP-2024-0012';
+                function syncFormVisibility() {
+                    const isQuick = radioQuick?.checked;
+                    const isEmployee = radioEmployee?.checked;
+
+                    fullOnlyEls.forEach(el => {
+                        if (el === secStudent || el === secEmployee) {
+                            return;
+                        }
+                        el.classList.toggle('d-none', isQuick);
+                    });
+
+                    if (isQuick) {
+                        secStudent?.classList.add('d-none');
+                        secEmployee?.classList.add('d-none');
+                        labelId?.classList.remove('required');
+                        if (regModeHint) {
+                            regModeHint.innerText = 'Quick Mode: Basic info only — you can complete full academic, address, and medical history later.';
+                        }
                     } else {
-                        secStudent.classList.remove('d-none');
-                        secEmployee.classList.add('d-none');
+                        secStudent?.classList.toggle('d-none', isEmployee);
+                        secEmployee?.classList.toggle('d-none', !isEmployee);
+                        labelId?.classList.add('required');
+                        if (regModeHint) {
+                            regModeHint.innerText = 'Full Mode: Complete demographic, academic/employment, emergency contact, and health background.';
+                        }
+                    }
+
+                    if (isEmployee) {
+                        labelId.innerText = 'Employee ID Number';
+                        inputId.placeholder = isQuick ? 'e.g. EMP-2024-0012 (Optional in Quick Mode)' : 'e.g. EMP-2024-0012';
+                    } else {
                         labelId.innerText = 'Student ID Number';
-                        inputId.placeholder = 'e.g. 2024-00123';
+                        inputId.placeholder = isQuick ? 'e.g. 2024-00123 (Optional in Quick Mode)' : 'e.g. 2024-00123';
                     }
                 }
 
-                radioStudent?.addEventListener('change', togglePatientType);
-                radioEmployee?.addEventListener('change', togglePatientType);
+                radioQuick?.addEventListener('change', syncFormVisibility);
+                radioFull?.addEventListener('change', syncFormVisibility);
+                radioStudent?.addEventListener('change', syncFormVisibility);
+                radioEmployee?.addEventListener('change', syncFormVisibility);
+                syncFormVisibility();
 
                 const fnInput = document.getElementById('first_name');
                 const lnInput = document.getElementById('last_name');

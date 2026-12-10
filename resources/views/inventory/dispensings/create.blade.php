@@ -1,12 +1,12 @@
-<x-layouts.pos title="Pharmacy POS Dispensing Terminal" :slip-number="$nextNumber">
+<x-layouts.pos title="Medicine Dispensing" :slip-number="$nextNumber">
     @include('partials.plugins.select2')
 
     <style>
         .pos-container {
             display: flex;
             flex-direction: row;
-            height: calc(100vh - 52px);
-            background: #eef2ef;
+            height: calc(100vh - 56px);
+            background: var(--app-body-bg, #f5f5f9);
             overflow: hidden;
         }
         @media (max-width: 991.98px) {
@@ -204,28 +204,20 @@
             <div class="pos-catalog-pane">
                 <div class="pos-pane-header">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                                <i class="bi bi-capsule-pill me-1"></i>Pharmacy POS Dispensing Terminal
-                            </span>
-                            <span class="text-muted small">Catalog Quick Launch</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="btn-group btn-group-sm" role="group" aria-label="Catalog View Mode">
-                                <button type="button" class="btn btn-primary" id="btn-view-table" title="Table View">
-                                    <i class="bi bi-table me-1"></i>Table
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary" id="btn-view-cards" title="Cards View">
-                                    <i class="bi bi-grid me-1"></i>Cards
-                                </button>
-                            </div>
-                            <span class="small text-muted font-monospace"><kbd>F2</kbd> Focus Search &bull; <kbd>F9</kbd> Issue</span>
+                        <span class="fw-bold text-dark">Medicine List</span>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Catalog View Mode">
+                            <button type="button" class="btn btn-primary" id="btn-view-table" title="Table View">
+                                <i class="bi bi-table me-1"></i>Table
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="btn-view-cards" title="Cards View">
+                                <i class="bi bi-grid me-1"></i>Cards
+                            </button>
                         </div>
                     </div>
 
                     <div class="position-relative mb-2">
                         <i class="bi bi-search position-absolute text-muted" style="left: 0.85rem; top: 0.75rem; font-size: 0.95rem;"></i>
-                        <input type="text" id="pos-med-search" class="form-control pos-search-input" placeholder="Search medicines by generic name, brand, dosage form, or code... (F2)" autocomplete="off">
+                        <input type="text" id="pos-med-search" class="form-control pos-search-input" placeholder="Search medicine by generic name, brand, or strength..." autocomplete="off">
                         <button type="button" id="pos-clear-search" class="btn btn-sm btn-link position-absolute text-muted d-none" style="right: 0.5rem; top: 0.45rem; text-decoration: none;">
                             <i class="bi bi-x-circle-fill"></i>
                         </button>
@@ -409,22 +401,21 @@
             <div class="pos-ticket-pane">
                 <div class="pos-pane-header">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-receipt text-primary fs-5"></i>
-                            <span class="fw-bold text-dark">Dispensing Ticket</span>
-                            <span class="font-monospace small badge bg-light text-dark border">#{{ $nextNumber }}</span>
-                        </div>
-                        <span class="small text-muted font-monospace"><kbd>F4</kbd> Patient</span>
+                        <span class="fw-bold text-dark">Dispensing Slip</span>
+                        <span class="font-monospace small text-muted">#{{ $nextNumber }}</span>
                     </div>
 
                     <div class="row g-2 mb-2">
                         <div class="col-12">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <label class="form-label small fw-semibold mb-0 required">Patient Recipient (F4)</label>
+                                <label class="form-label small fw-semibold mb-0 required">Patient</label>
                                 @can('patients.create')
-                                    <a href="{{ route('patients.create') }}" target="_blank" class="small fw-semibold text-primary text-decoration-none" style="font-size: 0.76rem;">
-                                        <i class="bi bi-person-plus-fill me-1"></i>+ New Patient
-                                    </a>
+                                    <button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-primary text-decoration-none" style="font-size: 0.76rem;" data-bs-toggle="modal" data-bs-target="#quickAddPatientModal" data-target-select="#pos-patient-select">
+                                        <i class="bi bi-person-plus-fill me-1"></i>+ Quick Add Patient
+                                    </button>
+                                    @pushOnce('modals', 'quick-patient-modal')
+                                        @include('partials.quick-patient-modal')
+                                    @endPushOnce
                                 @endcan
                             </div>
                             <select name="patient_id" id="pos-patient-select" class="form-select form-select-sm" data-ajax-url="{{ route('select2.patients') }}" data-placeholder="Search patient by ID, First or Last Name..." required>
@@ -466,9 +457,9 @@
 
                 <div class="pos-ticket-scroll">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="small fw-bold text-dark text-uppercase" style="letter-spacing: 0.05em; font-size: 0.74rem;">Prescribed Items (<span id="pos-cart-count">0</span>)</span>
+                        <span class="small fw-bold text-dark text-uppercase" style="letter-spacing: 0.04em; font-size: 0.74rem;">Selected Medicines (<span id="pos-cart-count">0</span>)</span>
                         <button type="button" class="btn btn-link btn-sm text-danger p-0 text-decoration-none" id="btn-clear-cart" style="font-size: 0.76rem;">
-                            <i class="bi bi-trash"></i> Clear All
+                            Clear
                         </button>
                     </div>
 
@@ -476,25 +467,23 @@
                     </div>
 
                     <div id="pos-empty-cart" class="text-center text-muted py-5">
-                        <i class="bi bi-cart-x fs-1 d-block mb-2 text-secondary opacity-25"></i>
-                        <div class="fw-semibold text-dark small mb-1">Ticket is currently empty</div>
-                        <div class="small">Click any medicine from the catalog on the left to add it to this dispensing slip.</div>
+                        <div class="fw-semibold text-dark small mb-1">No medicines selected</div>
+                        <div class="small">Select a medicine from the list on the left to add it here.</div>
                     </div>
                 </div>
 
                 <div class="pos-ticket-footer">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted small">Total Dispensing Quantity:</span>
-                        <span class="fw-bold fs-6 text-dark" id="pos-total-units">0 units</span>
+                        <span class="text-muted small">Total Quantity:</span>
+                        <span class="fw-bold text-dark" id="pos-total-units">0 units</span>
                     </div>
 
                     <div class="mb-2">
-                        <input type="text" name="instructions" class="form-control form-control-sm" placeholder="Special doctor instructions or warnings (optional)..." value="{{ old('instructions') }}">
+                        <input type="text" name="instructions" class="form-control form-control-sm" placeholder="Additional notes or instructions (optional)" value="{{ old('instructions') }}">
                     </div>
 
-                    <button type="submit" id="btn-submit-dispense" class="btn btn-success btn-lg w-100 fw-bold d-flex align-items-center justify-content-center gap-2 py-2" style="font-size: 0.98rem;">
-                        <i class="bi bi-capsule"></i>
-                        <span>Issue Medicine Dispensing</span>
+                    <button type="submit" id="btn-submit-dispense" class="btn btn-primary w-100 fw-semibold py-2">
+                        Save &amp; Dispense
                     </button>
                 </div>
             </div>

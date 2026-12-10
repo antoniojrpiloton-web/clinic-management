@@ -63,6 +63,8 @@
         </div>
     </div>
 
+    @stack('modals')
+
     @if ($flashMessages->isNotEmpty())
         <script id="flash-messages" type="application/json">@json($flashMessages)</script>
     @endif

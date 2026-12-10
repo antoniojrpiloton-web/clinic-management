@@ -49,7 +49,7 @@ class MedicineDispensingController extends Controller implements HasMiddleware
 
         if ($request->ajax()) {
             $query = MedicineDispensing::query()
-                ->with(['patient:id,first_name,middle_name,last_name,suffix,type,school_id_number', 'clinician:id,name,title', 'dispenser:id,name'])
+                ->with(['patient:id,patient_number,first_name,middle_name,last_name,suffix,type,school_id_number', 'clinician:id,name,title', 'dispenser:id,name'])
                 ->when($scopedClinicianId !== null, fn (Builder $q) => $q->where('clinician_id', $scopedClinicianId))
                 ->when($dateFrom, fn (Builder $q) => $q->whereDate('dispensed_date', '>=', $dateFrom))
                 ->when($dateTo, fn (Builder $q) => $q->whereDate('dispensed_date', '<=', $dateTo))

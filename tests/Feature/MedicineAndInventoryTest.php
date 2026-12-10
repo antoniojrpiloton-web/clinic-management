@@ -151,7 +151,7 @@ class MedicineAndInventoryTest extends TestCase
 
         $createResponse = $this->actingAs($admin)->get(route('inventory.dispensings.create'));
         $createResponse->assertOk();
-        $createResponse->assertSee('Issue Medicine Dispensing');
+        $createResponse->assertSee('Dispensing Slip');
 
         $storeResponse = $this->actingAs($admin)->post(route('inventory.dispensings.store'), [
             'patient_id' => $patient->id,
