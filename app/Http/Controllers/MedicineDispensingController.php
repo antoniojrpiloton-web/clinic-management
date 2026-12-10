@@ -42,6 +42,7 @@ class MedicineDispensingController extends Controller implements HasMiddleware
 
     public function index(Request $request): View|JsonResponse
     {
+        $scopedClinicianId = $request->user()?->scopedClinicianId();
         $search = $request->query('search');
         $dateFrom = $request->query('date_from');
         $dateTo = $request->query('date_to');
@@ -49,6 +50,7 @@ class MedicineDispensingController extends Controller implements HasMiddleware
         if ($request->ajax()) {
             $query = MedicineDispensing::query()
                 ->with(['patient:id,first_name,middle_name,last_name,suffix,type,school_id_number', 'clinician:id,name,title', 'dispenser:id,name'])
+                ->when($scopedClinicianId !== null, fn (Builder $q) => $q->where('clinician_id', $scopedClinicianId))
                 ->when($dateFrom, fn (Builder $q) => $q->whereDate('dispensed_date', '>=', $dateFrom))
                 ->when($dateTo, fn (Builder $q) => $q->whereDate('dispensed_date', '<=', $dateTo))
                 ->latest('dispensed_date');
@@ -120,14 +122,18 @@ class MedicineDispensingController extends Controller implements HasMiddleware
 
         $todayDate = now()->toDateString();
         $agg = MedicineDispensing::query()
+            ->when($scopedClinicianId !== null, fn (Builder $q) => $q->where('clinician_id', $scopedClinicianId))
             ->selectRaw('COUNT(*) as total_dispensed')
             ->selectRaw('SUM(CASE WHEN dispensed_date = ? THEN 1 ELSE 0 END) as today_dispensed', [$todayDate])
             ->first();
 
+        $totalItemsQuery = MedicineDispensingItem::query()
+            ->when($scopedClinicianId !== null, fn (Builder $q) => $q->whereHas('dispensing', fn (Builder $d) => $d->where('clinician_id', $scopedClinicianId)));
+
         $stats = [
             'total_dispensed' => (int) ($agg?->total_dispensed ?? 0),
             'today_dispensed' => (int) ($agg?->today_dispensed ?? 0),
-            'total_items_dispensed' => (int) MedicineDispensingItem::sum('quantity'),
+            'total_items_dispensed' => (int) $totalItemsQuery->sum('quantity'),
         ];
 
         return view('inventory.dispensings.index', compact('stats', 'search', 'dateFrom', 'dateTo'));
@@ -259,6 +265,8 @@ class MedicineDispensingController extends Controller implements HasMiddleware
 
     public function show(MedicineDispensing $dispensing): View
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($dispensing->clinician_id) ?? true, 403);
+
         $dispensing->load([
             'patient.college',
             'patient.program',
@@ -273,6 +281,8 @@ class MedicineDispensingController extends Controller implements HasMiddleware
 
     public function printSlip(Request $request, MedicineDispensing $dispensing, SettingService $settingService, MedicalDocumentPdfService $pdfService): View|Response
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($dispensing->clinician_id) ?? true, 403);
+
         $dispensing->load([
             'patient.college',
             'patient.program',

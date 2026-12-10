@@ -19,33 +19,12 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('logbook.kiosk') }}" target="_blank" class="btn btn-outline-primary btn-sm px-3 py-2">
-                <i class="bi bi-display me-1"></i> Entrance Kiosk (<code>/logbook</code>)
-            </a>
             <a href="{{ route('reports.clinic.login-records') }}" class="btn btn-warning text-dark fw-semibold btn-sm px-3 py-2">
                 <i class="bi bi-bar-chart-line me-1"></i> 12-Month Log-In Report
             </a>
-            <button type="button" class="btn btn-outline-success btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#addLogbookModal">
-                <i class="bi bi-journal-plus me-1"></i> Log Walk-In
-            </button>
             <button type="button" class="btn btn-primary btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#bookAppointmentModal">
                 <i class="bi bi-calendar-plus me-1"></i> Book Appointment
             </button>
-            @can('clinic-visits.create')
-                <div class="dropdown">
-                    <button class="btn btn-primary btn-sm px-3 py-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-plus-circle me-1"></i> Log Clinical Visit
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item" href="{{ route('clinic-visits.create', ['type' => 'general']) }}"><i class="bi bi-journal-text text-secondary me-2"></i> General Visit / Walk-in</a></li>
-                        <li><a class="dropdown-item" href="{{ route('medical-consultations.create') }}"><i class="bi bi-clipboard2-pulse text-primary me-2"></i> Medical Consultation</a></li>
-                        <li><a class="dropdown-item" href="{{ route('dental-consultations.create') }}"><i class="bi bi-emoji-smile text-info me-2"></i> Dental Consultation</a></li>
-                        <li><a class="dropdown-item" href="{{ route('emergency-records.create') }}"><i class="bi bi-truck-front text-danger me-2"></i> Emergency Incident</a></li>
-                        <li><a class="dropdown-item" href="{{ route('first-aid-records.create') }}"><i class="bi bi-bandaid text-warning me-2"></i> First Aid Treatment</a></li>
-                        <li><a class="dropdown-item" href="{{ route('physical-examinations.create') }}"><i class="bi bi-person-check text-purple me-2"></i> Physical Examination</a></li>
-                    </ul>
-                </div>
-            @endcan
         </div>
     </div>
 
@@ -413,71 +392,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="addLogbookModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <form method="POST" action="{{ route('clinic-logbooks.store') }}" class="modal-content">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold"><i class="bi bi-journal-plus text-primary me-2"></i>New Walk-In Log</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label required">Type</label>
-                            <select name="visitor_type" class="form-select" required>
-                                <option value="student">Student</option>
-                                <option value="employee">Employee (Teaching / Non-Teaching)</option>
-                                <option value="visitor">Visitor</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">ID Number (Optional)</label>
-                            <input type="text" name="id_number" class="form-control" placeholder="ID Number">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label required">Full Name</label>
-                            <input type="text" name="full_name" class="form-control" placeholder="Full Name" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Program / Department</label>
-                            <select name="program_id" class="form-select">
-                                <option value="">-- Select Program / N/A --</option>
-                                @foreach ($programs as $prog)
-                                    <option value="{{ $prog->id }}">{{ $prog->code }} &mdash; {{ $prog->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Year / Position</label>
-                            <input type="text" name="year_or_position" class="form-control" placeholder="e.g. 1st Year / Staff">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Contact Number</label>
-                            <input type="text" name="contact_number" class="form-control" placeholder="09XX-XXX-XXXX">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label required">Purpose of Visit</label>
-                            <select name="purpose" class="form-select" required>
-                                @foreach ($purposes as $pLabel)
-                                    <option value="{{ $pLabel }}">{{ $pLabel }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Notes</label>
-                            <input type="text" name="notes" class="form-control" placeholder="Optional notes...">
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-4">Save Entry</button>
-                </div>
-            </form>
         </div>
     </div>
 

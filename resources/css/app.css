@@ -2350,6 +2350,12 @@ div.dataTables_wrapper div.dataTables_processing {
     border-color: #696cff;
 }
 
+.dt-length select.form-select,
+.dataTables_length select.form-select {
+    min-width: 4.5rem;
+    padding-right: 2rem !important;
+}
+
 @media print {
     body {
         background: #ffffff !important;

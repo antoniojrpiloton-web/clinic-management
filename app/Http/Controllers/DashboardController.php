@@ -40,34 +40,41 @@ class DashboardController extends Controller implements HasMiddleware
 
     public function metrics(Request $request): JsonResponse
     {
+        $scopedClinicianId = $request->user()?->scopedClinicianId();
+        $statsCacheKey = $scopedClinicianId !== null ? "dashboard.stats.clinician.{$scopedClinicianId}" : 'dashboard.stats';
+
         if ($request->boolean('refresh')) {
-            Cache::forget('dashboard.stats');
+            Cache::forget($statsCacheKey);
             Cache::forget('dashboard.charts');
         }
 
-        $stats = Cache::remember('dashboard.stats', now()->addMinutes(2), fn (): array => $this->analyticsService->stats());
+        $stats = Cache::remember($statsCacheKey, now()->addMinutes(2), fn (): array => $this->analyticsService->stats($scopedClinicianId));
         $charts = Cache::remember('dashboard.charts', now()->addMinutes(2), fn (): array => $this->analyticsService->charts());
 
         $recentVisits = ClinicVisit::query()
             ->with(['patient', 'clinician'])
+            ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
             ->latest('visit_date')
             ->limit(5)
             ->get();
 
         $recentDispensings = MedicineDispensing::query()
             ->with(['patient', 'items.medicine'])
+            ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
             ->latest('dispensed_date')
             ->limit(5)
             ->get();
 
         $recentPhysicalExams = PhysicalExamination::query()
             ->with('patient')
+            ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
             ->latest('exam_date')
             ->limit(5)
             ->get();
 
         $upcomingSchedules = PhysicalExamSchedule::query()
             ->withCount('attendees')
+            ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
             ->whereDate('scheduled_date', '>=', now())
             ->orderBy('scheduled_date')
             ->limit(4)
@@ -75,30 +82,35 @@ class DashboardController extends Controller implements HasMiddleware
 
         $recentMedicalConsultations = MedicalConsultation::query()
             ->with(['visit.patient'])
+            ->when($scopedClinicianId !== null, fn ($q) => $q->whereHas('visit', fn ($v) => $v->where('clinician_id', $scopedClinicianId)))
             ->latest('id')
             ->limit(5)
             ->get();
 
         $recentDentalConsultations = DentalConsultation::query()
             ->with(['visit.patient'])
+            ->when($scopedClinicianId !== null, fn ($q) => $q->whereHas('visit', fn ($v) => $v->where('clinician_id', $scopedClinicianId)))
             ->latest('id')
             ->limit(5)
             ->get();
 
         $recentEmergencyRecords = EmergencyRecord::query()
             ->with(['visit.patient'])
+            ->when($scopedClinicianId !== null, fn ($q) => $q->whereHas('visit', fn ($v) => $v->where('clinician_id', $scopedClinicianId)))
             ->latest('id')
             ->limit(5)
             ->get();
 
         $recentFirstAidRecords = FirstAidRecord::query()
             ->with(['visit.patient'])
+            ->when($scopedClinicianId !== null, fn ($q) => $q->whereHas('visit', fn ($v) => $v->where('clinician_id', $scopedClinicianId)))
             ->latest('id')
             ->limit(5)
             ->get();
 
         $recentActivity = AuditLog::query()
             ->with('user:id,name')
+            ->when(! ($request->user()?->can('audit-logs.view') ?? false), fn ($q) => $q->where('user_id', $request->user()?->id))
             ->latest('created_at')
             ->limit(5)
             ->get(['id', 'user_id', 'event', 'description', 'ip_address', 'created_at']);

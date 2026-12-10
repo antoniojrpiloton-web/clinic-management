@@ -21,10 +21,13 @@ class PhysicalExaminationController extends Controller
 {
     public function index(Request $request, SettingService $settingService): View|JsonResponse
     {
+        $scopedClinicianId = $request->user()?->scopedClinicianId();
+
         if ($request->ajax()) {
             $dateFormat = $settingService->dateFormat();
             $query = PhysicalExamination::query()
                 ->with(['patient.college', 'academicYear', 'examiner'])
+                ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
                 ->filter($request->only(['search', 'purpose', 'fitness_assessment', 'academic_year_id', 'date_from', 'date_to']))
                 ->latest('exam_date');
 
@@ -113,6 +116,7 @@ class PhysicalExaminationController extends Controller
         $todayDate = Carbon::today()->toDateString();
 
         $agg = PhysicalExamination::query()
+            ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
             ->selectRaw('COUNT(*) as total')
             ->selectRaw('SUM(CASE WHEN exam_date = ? THEN 1 ELSE 0 END) as today', [$todayDate])
             ->selectRaw("SUM(CASE WHEN fitness_assessment = 'Class A' THEN 1 ELSE 0 END) as class_a")
@@ -169,6 +173,8 @@ class PhysicalExaminationController extends Controller
 
     public function show(PhysicalExamination $physicalExamination): View
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($physicalExamination->clinician_id) ?? true, 403);
+
         $physicalExamination->load(['patient.college', 'patient.program', 'patient.academicYear', 'patient.medicalProfile', 'academicYear', 'examiner', 'clinician']);
 
         return view('physical-examinations.show', [
@@ -179,6 +185,8 @@ class PhysicalExaminationController extends Controller
 
     public function edit(PhysicalExamination $physicalExamination): View
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($physicalExamination->clinician_id) ?? true, 403);
+
         $physicalExamination->load(['patient.college', 'patient.program', 'patient.academicYear', 'patient.medicalProfile', 'academicYear', 'clinician']);
         $academicYears = AcademicYear::orderByDesc('start_date')->get();
 
@@ -191,6 +199,8 @@ class PhysicalExaminationController extends Controller
 
     public function update(Request $request, PhysicalExamination $physicalExamination): RedirectResponse
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($physicalExamination->clinician_id) ?? true, 403);
+
         $validated = $this->validateExam($request, $physicalExamination);
 
         $examData = $this->extractExamData($validated, $request);
@@ -204,6 +214,8 @@ class PhysicalExaminationController extends Controller
 
     public function destroy(PhysicalExamination $physicalExamination): RedirectResponse
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($physicalExamination->clinician_id) ?? true, 403);
+
         $peNumber = $physicalExamination->pe_number;
         $physicalExamination->delete();
 
@@ -213,6 +225,8 @@ class PhysicalExaminationController extends Controller
 
     public function printPe(Request $request, PhysicalExamination $physicalExamination, SettingService $settingService, MedicalDocumentPdfService $pdfService): View|Response
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($physicalExamination->clinician_id) ?? true, 403);
+
         $physicalExamination->load(['patient.college', 'patient.program', 'patient.academicYear', 'patient.medicalProfile', 'academicYear', 'examiner', 'clinician']);
 
         if ($request->query('format') === 'html') {
@@ -234,6 +248,8 @@ class PhysicalExaminationController extends Controller
 
     public function printCertificate(Request $request, PhysicalExamination $physicalExamination, SettingService $settingService, MedicalDocumentPdfService $pdfService): View|Response
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($physicalExamination->clinician_id) ?? true, 403);
+
         $physicalExamination->load(['patient.college', 'patient.program', 'patient.academicYear', 'academicYear', 'examiner', 'clinician']);
 
         if ($request->query('format') === 'html') {
@@ -255,6 +271,8 @@ class PhysicalExaminationController extends Controller
 
     public function printExemption(Request $request, PhysicalExamination $physicalExamination, SettingService $settingService, MedicalDocumentPdfService $pdfService): View|Response
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($physicalExamination->clinician_id) ?? true, 403);
+
         $physicalExamination->load(['patient.college', 'patient.program', 'patient.academicYear', 'academicYear', 'examiner', 'clinician']);
 
         if ($request->query('format') === 'html') {
@@ -276,6 +294,8 @@ class PhysicalExaminationController extends Controller
 
     public function printReferral(Request $request, PhysicalExamination $physicalExamination, SettingService $settingService, MedicalDocumentPdfService $pdfService): View|Response
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($physicalExamination->clinician_id) ?? true, 403);
+
         $physicalExamination->load(['patient.college', 'patient.program', 'patient.academicYear', 'academicYear', 'examiner', 'clinician']);
 
         if ($request->query('format') === 'html') {

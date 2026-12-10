@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -33,6 +34,41 @@ class User extends Authenticatable
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);
+    }
+
+    public function clinician(): HasOne
+    {
+        return $this->hasOne(Clinician::class);
+    }
+
+    public function scopedClinicianId(): ?int
+    {
+        if ($this->isSuperAdmin() || $this->hasRole('Administrator')) {
+            return null;
+        }
+
+        if ($this->hasRole('Doctor')) {
+            if ($this->relationLoaded('clinician')) {
+                return $this->clinician?->id ?? -1;
+            }
+
+            $id = Clinician::where('user_id', $this->id)->value('id');
+
+            return $id !== null ? (int) $id : -1;
+        }
+
+        return null;
+    }
+
+    public function canAccessClinicianRecord(?int $clinicianId): bool
+    {
+        $scopedId = $this->scopedClinicianId();
+
+        if ($scopedId === null) {
+            return true;
+        }
+
+        return $clinicianId !== null && (int) $clinicianId === $scopedId;
     }
 
     public function scopeActive(Builder $query): void

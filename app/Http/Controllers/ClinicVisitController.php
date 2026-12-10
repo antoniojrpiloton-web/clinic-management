@@ -42,6 +42,8 @@ class ClinicVisitController extends Controller implements HasMiddleware
 
     public function index(Request $request): View|JsonResponse
     {
+        $scopedClinicianId = $request->user()?->scopedClinicianId();
+
         if ($request->ajax() || $request->wantsJson()) {
             if ($request->input('table') === 'logbook' || $request->routeIs('clinic-logbooks.index')) {
                 $logQuery = ClinicLogbook::with(['patient', 'clinicVisit', 'program', 'college'])
@@ -165,13 +167,14 @@ class ClinicVisitController extends Controller implements HasMiddleware
 
             $query = ClinicVisit::query()
                 ->with(['patient', 'clinician', 'recorder', 'medicalConsultation', 'dentalConsultation', 'emergencyRecord', 'firstAidRecord', 'physicalExamination'])
+                ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
                 ->filter($request->only(['visit_type', 'patient_classification', 'status', 'disposition', 'college_id', 'date_from', 'date_to', 'patient_id']))
                 ->latest('visit_date');
 
             return $this->visitService->dataTable($query);
         }
 
-        $stats = $this->visitService->stats();
+        $stats = $this->visitService->stats(null, $scopedClinicianId);
         $activeTab = $request->query('tab', 'visits');
 
         $logbookFilters = $request->only(['log_search', 'visitor_type', 'program_id', 'purpose', 'log_status', 'log_date_from', 'log_date_to']);
@@ -197,12 +200,14 @@ class ClinicVisitController extends Controller implements HasMiddleware
         ];
 
         $todayAppointments = Appointment::with(['patient.college', 'patient.program', 'clinician', 'bookedBy', 'clinicVisit'])
+            ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
             ->whereDate('appointment_date', $today)
             ->orderByRaw("CASE priority_level WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 ELSE 3 END")
             ->orderBy('appointment_time')
             ->get();
 
         $appAgg = Appointment::query()
+            ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
             ->whereDate('appointment_date', $today)
             ->selectRaw('COUNT(*) as total_today')
             ->selectRaw("SUM(CASE WHEN status = 'checked_in' THEN 1 ELSE 0 END) as waiting_today")
@@ -296,6 +301,8 @@ class ClinicVisitController extends Controller implements HasMiddleware
 
     public function show(ClinicVisit $clinicVisit): View
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($clinicVisit->clinician_id) ?? true, 403);
+
         $clinicVisit->load([
             'patient.college',
             'patient.program',
@@ -313,7 +320,14 @@ class ClinicVisitController extends Controller implements HasMiddleware
             'medicineDispensing.items.medicine',
         ]);
 
-        $previousVisits = ClinicVisit::where('patient_id', $clinicVisit->patient_id)
+        $previousVisits = ClinicVisit::with([
+            'medicalConsultation',
+            'dentalConsultation',
+            'emergencyRecord',
+            'firstAidRecord',
+            'physicalExamination',
+        ])
+            ->where('patient_id', $clinicVisit->patient_id)
             ->where('id', '!=', $clinicVisit->id)
             ->latest('visit_date')
             ->take(5)
@@ -328,6 +342,8 @@ class ClinicVisitController extends Controller implements HasMiddleware
 
     public function edit(ClinicVisit $clinicVisit): View
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($clinicVisit->clinician_id) ?? true, 403);
+
         $clinicVisit->load(['patient.college', 'patient.program', 'clinician']);
 
         return view('clinic-visits.edit', [
@@ -340,6 +356,8 @@ class ClinicVisitController extends Controller implements HasMiddleware
 
     public function update(Request $request, ClinicVisit $clinicVisit): RedirectResponse
     {
+        abort_unless($request->user()?->canAccessClinicianRecord($clinicVisit->clinician_id) ?? true, 403);
+
         $validated = $request->validate(array_merge($this->visitService->visitRules(true), [
             'visit_type' => ['required', Rule::in(array_keys(ClinicVisit::TYPES))],
         ]));
@@ -352,6 +370,8 @@ class ClinicVisitController extends Controller implements HasMiddleware
 
     public function destroy(ClinicVisit $clinicVisit): RedirectResponse
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($clinicVisit->clinician_id) ?? true, 403);
+
         $number = $clinicVisit->visit_number;
         $this->visitService->delete($clinicVisit);
 
@@ -361,6 +381,8 @@ class ClinicVisitController extends Controller implements HasMiddleware
 
     public function printSlip(Request $request, ClinicVisit $clinicVisit, SettingService $settingService, MedicalDocumentPdfService $pdfService): View|Response
     {
+        abort_unless($request->user()?->canAccessClinicianRecord($clinicVisit->clinician_id) ?? true, 403);
+
         $clinicVisit->load([
             'patient.college',
             'patient.program',
@@ -393,6 +415,8 @@ class ClinicVisitController extends Controller implements HasMiddleware
 
     public function printCertificate(Request $request, ClinicVisit $clinicVisit, SettingService $settingService, MedicalDocumentPdfService $pdfService): View|Response
     {
+        abort_unless($request->user()?->canAccessClinicianRecord($clinicVisit->clinician_id) ?? true, 403);
+
         $clinicVisit->load(['patient.college', 'patient.program', 'clinician', 'medicalConsultation']);
 
         $pdf = $pdfService->medicalCertificateFromVisit($clinicVisit, $settingService->all());
@@ -406,6 +430,8 @@ class ClinicVisitController extends Controller implements HasMiddleware
 
     public function printReferral(Request $request, ClinicVisit $clinicVisit, SettingService $settingService, MedicalDocumentPdfService $pdfService): View|Response
     {
+        abort_unless($request->user()?->canAccessClinicianRecord($clinicVisit->clinician_id) ?? true, 403);
+
         $clinicVisit->load(['patient.college', 'patient.program', 'clinician', 'medicalConsultation', 'emergencyRecord']);
 
         $pdf = $pdfService->medicalReferralFromVisit($clinicVisit, $settingService->all());

@@ -164,7 +164,7 @@ class ClinicVisitService
             ->all();
     }
 
-    public function stats(?string $type = null): array
+    public function stats(?string $type = null, ?int $clinicianId = null): array
     {
         $todayStart = now()->startOfDay()->toDateTimeString();
         $todayEnd = now()->endOfDay()->toDateTimeString();
@@ -173,6 +173,7 @@ class ClinicVisitService
 
         $agg = ClinicVisit::query()
             ->when($type, fn (Builder $q) => $q->where('visit_type', $type))
+            ->when($clinicianId !== null, fn (Builder $q) => $q->where('clinician_id', $clinicianId))
             ->selectRaw('COUNT(*) as total')
             ->selectRaw('SUM(CASE WHEN visit_date >= ? AND visit_date <= ? THEN 1 ELSE 0 END) as today', [$todayStart, $todayEnd])
             ->selectRaw('SUM(CASE WHEN visit_date >= ? AND visit_date <= ? THEN 1 ELSE 0 END) as this_month', [$monthStart, $monthEnd])

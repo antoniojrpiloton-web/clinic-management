@@ -27,9 +27,6 @@
             <a href="{{ route('reports.clinic.login-records') }}" class="btn btn-warning text-dark fw-semibold btn-sm px-3 py-2">
                 <i class="bi bi-bar-chart-line me-1"></i> 12-Month Log-In Report
             </a>
-            <button type="button" class="btn btn-primary btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#addLogbookModal">
-                <i class="bi bi-plus-lg me-1"></i> Add Logbook Entry
-            </button>
         </div>
     </div>
 
@@ -166,71 +163,6 @@
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="addLogbookModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <form method="POST" action="{{ route('clinic-logbooks.store') }}" class="modal-content">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold"><i class="bi bi-journal-plus text-primary me-2"></i>Add Clinic Logbook Entry</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label required">Visitor Type</label>
-                            <select name="visitor_type" class="form-select" required>
-                                <option value="student">Student</option>
-                                <option value="employee">Employee</option>
-                                <option value="visitor">Visitor / Guest</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">ID Number (Optional)</label>
-                            <input type="text" name="id_number" class="form-control" placeholder="Student / Employee ID">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label required">Full Name</label>
-                            <input type="text" name="full_name" class="form-control" placeholder="Full Name" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Program / Course / Level</label>
-                            <select name="program_id" class="form-select">
-                                <option value="">-- Select Program / N/A --</option>
-                                @foreach ($programs as $prog)
-                                    <option value="{{ $prog->id }}">{{ $prog->code }} &mdash; {{ $prog->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Year / Position</label>
-                            <input type="text" name="year_or_position" class="form-control" placeholder="e.g. 1st Year / Staff">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Contact Number</label>
-                            <input type="text" name="contact_number" class="form-control" placeholder="09XX-XXX-XXXX">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label required">Purpose of Visit</label>
-                            <select name="purpose" class="form-select" required>
-                                @foreach ($purposes as $pLabel)
-                                    <option value="{{ $pLabel }}">{{ $pLabel }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Remarks / Notes</label>
-                            <input type="text" name="notes" class="form-control" placeholder="Optional details...">
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-4">Save Logbook Entry</button>
-                </div>
-            </form>
         </div>
     </div>
 

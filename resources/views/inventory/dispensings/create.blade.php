@@ -419,7 +419,14 @@
 
                     <div class="row g-2 mb-2">
                         <div class="col-12">
-                            <label class="form-label small fw-semibold mb-1 required">Patient Recipient (F4)</label>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small fw-semibold mb-0 required">Patient Recipient (F4)</label>
+                                @can('patients.create')
+                                    <a href="{{ route('patients.create') }}" target="_blank" class="small fw-semibold text-primary text-decoration-none" style="font-size: 0.76rem;">
+                                        <i class="bi bi-person-plus-fill me-1"></i>+ New Patient
+                                    </a>
+                                @endcan
+                            </div>
                             <select name="patient_id" id="pos-patient-select" class="form-select form-select-sm" data-ajax-url="{{ route('select2.patients') }}" data-placeholder="Search patient by ID, First or Last Name..." required>
                                 <option value=""></option>
                                 @if (old('patient_id') || $preselectedPatient)

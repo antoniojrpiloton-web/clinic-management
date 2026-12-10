@@ -170,7 +170,7 @@ class Patient extends Model
             return $query;
         }
 
-        $tokens = preg_split('/[\s,]+/', $term, -1, PREG_SPLIT_NO_EMPTY) ?: [$term];
+        $tokens = preg_split('/[\s,.]+/', $term, -1, PREG_SPLIT_NO_EMPTY) ?: [$term];
 
         return $query->where(function (Builder $q) use ($term, $tokens) {
             $q->where('patient_number', 'like', "%{$term}%")

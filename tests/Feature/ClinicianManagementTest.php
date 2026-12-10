@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Clinician;
+use App\Models\ClinicVisit;
 use App\Models\Patient;
 use App\Models\PhysicalExamination;
 use App\Models\User;
@@ -155,5 +156,91 @@ class ClinicianManagementTest extends TestCase
         $this->assertEquals($clinician->id, $exam->clinician_id);
         $this->assertEquals($clinician->name, $exam->examiner_name);
         $this->assertEquals($clinician->license_number, $exam->examiner_license_number);
+    }
+
+    public function test_super_admin_can_create_clinician_with_system_login_credentials(): void
+    {
+        $admin = User::role(User::SUPER_ADMIN_ROLE)->first();
+
+        $response = $this->actingAs($admin)->post(route('clinicians.store'), [
+            'name' => 'DR. ELENA SANTOS, MD',
+            'type' => 'Doctor',
+            'title' => 'School Physician',
+            'license_number' => '0099123',
+            'email' => 'elena.santos@snsu.edu.ph',
+            'account_mode' => 'create',
+            'login_email' => 'elena.santos@snsu.edu.ph',
+            'login_role' => 'Doctor',
+            'login_password' => 'SecurePass123!',
+            'login_password_confirmation' => 'SecurePass123!',
+            'is_active' => true,
+        ]);
+
+        $response->assertRedirect(route('clinicians.index'));
+
+        $user = User::where('email', 'elena.santos@snsu.edu.ph')->first();
+        $this->assertNotNull($user);
+        $this->assertTrue($user->hasRole('Doctor'));
+
+        $clinician = Clinician::where('license_number', '0099123')->first();
+        $this->assertNotNull($clinician);
+        $this->assertEquals($user->id, $clinician->user_id);
+
+        $this->actingAs($user)->get(route('medical-consultations.create'))->assertOk();
+    }
+
+    public function test_doctor_only_sees_and_accesses_assigned_transactions(): void
+    {
+        $patient = Patient::first();
+        $docA = Clinician::where('type', 'Doctor')->first();
+        $docB = Clinician::create([
+            'name' => 'DR. SECOND DOCTOR, MD',
+            'type' => 'Doctor',
+            'title' => 'Visiting Physician',
+            'license_number' => '0099887',
+            'is_active' => true,
+        ]);
+
+        $doctorUserA = User::factory()->create(['is_active' => true]);
+        $doctorUserA->assignRole('Doctor');
+        $docA->update(['user_id' => $doctorUserA->id]);
+
+        $visitA = ClinicVisit::create([
+            'visit_number' => 'VIS-DOC-A-0001',
+            'patient_id' => $patient->id,
+            'patient_classification' => 'student',
+            'visit_type' => 'medical',
+            'visit_category' => 'walk_in',
+            'visit_date' => now(),
+            'chief_complaint' => 'Doctor A assigned headache',
+            'clinician_id' => $docA->id,
+            'status' => 'completed',
+        ]);
+
+        $visitB = ClinicVisit::create([
+            'visit_number' => 'VIS-DOC-B-0002',
+            'patient_id' => $patient->id,
+            'patient_classification' => 'student',
+            'visit_type' => 'medical',
+            'visit_category' => 'walk_in',
+            'visit_date' => now(),
+            'chief_complaint' => 'Doctor B assigned fever',
+            'clinician_id' => $docB->id,
+            'status' => 'completed',
+        ]);
+
+        $listResponse = $this->actingAs($doctorUserA)->getJson(route('clinic-visits.index'), [
+            'HTTP_X-Requested-With' => 'XMLHttpRequest',
+        ]);
+
+        $listResponse->assertOk();
+        $this->assertStringContainsString('VIS-DOC-A-0001', $listResponse->getContent());
+        $this->assertStringNotContainsString('VIS-DOC-B-0002', $listResponse->getContent());
+
+        $this->actingAs($doctorUserA)->get(route('clinic-visits.show', $visitA))->assertOk();
+        $this->actingAs($doctorUserA)->get(route('clinic-visits.show', $visitB))->assertForbidden();
+
+        $admin = User::role(User::SUPER_ADMIN_ROLE)->first();
+        $this->actingAs($admin)->get(route('clinic-visits.show', $visitB))->assertOk();
     }
 }

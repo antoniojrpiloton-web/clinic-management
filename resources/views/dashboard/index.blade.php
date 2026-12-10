@@ -139,151 +139,40 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('clinic-visits.create') }}" class="btn btn-primary btn-sm px-3 py-2">
-                <i class="bi bi-plus-circle me-1"></i> New Clinic Visit
-            </a>
-            <a href="{{ route('inventory.dispensings.create') }}" class="btn btn-outline-primary btn-sm px-3 py-2">
-                <i class="bi bi-capsule me-1"></i> Dispense Medicine
-            </a>
-            <a href="{{ route('reports.clinic.index') }}" class="btn btn-outline-secondary btn-sm px-3 py-2">
-                <i class="bi bi-file-earmark-bar-graph me-1"></i> Clinic Reports
-            </a>
-        </div>
-    </div>
-
-    <div class="card mb-4 border-0 shadow-sm" style="background: var(--app-card-bg); border: 1px solid var(--app-border-color) !important; border-radius: var(--app-card-radius);">
-        <div class="card-body p-3">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="d-inline-flex align-items-center justify-content-center rounded bg-primary-subtle text-primary" style="width: 28px; height: 28px;">
-                        <i class="bi bi-lightning-charge-fill"></i>
-                    </span>
-                    <span class="fw-bold text-dark" style="font-size: 0.95rem;">Quick Actions</span>
+            @canany(['medical-consultations.create', 'dental-consultations.create', 'emergency-records.create', 'first-aid-records.create', 'physical-examinations.create'])
+                <div class="dropdown">
+                    <button class="btn btn-primary btn-sm px-3 py-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-plus-circle me-1"></i> New Consultation
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        @can('medical-consultations.create')
+                            <li><a class="dropdown-item" href="{{ route('medical-consultations.create') }}"><i class="bi bi-clipboard2-pulse text-primary me-2"></i> Medical Consultation</a></li>
+                        @endcan
+                        @can('dental-consultations.create')
+                            <li><a class="dropdown-item" href="{{ route('dental-consultations.create') }}"><i class="bi bi-emoji-smile text-info me-2"></i> Dental Consultation</a></li>
+                        @endcan
+                        @can('emergency-records.create')
+                            <li><a class="dropdown-item" href="{{ route('emergency-records.create') }}"><i class="bi bi-truck-front text-danger me-2"></i> Emergency Incident</a></li>
+                        @endcan
+                        @can('first-aid-records.create')
+                            <li><a class="dropdown-item" href="{{ route('first-aid-records.create') }}"><i class="bi bi-bandaid text-warning me-2"></i> First Aid Treatment</a></li>
+                        @endcan
+                        @can('physical-examinations.create')
+                            <li><a class="dropdown-item" href="{{ route('physical-examinations.create') }}"><i class="bi bi-person-check text-purple me-2"></i> Physical Examination</a></li>
+                        @endcan
+                    </ul>
                 </div>
-                <small class="text-muted">Direct access to daily clinical and inventory operations</small>
-            </div>
-
-            <div class="row g-2">
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('patients.create') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-green">
-                            <i class="bi bi-person-plus-fill"></i>
-                        </div>
-                        <div class="ql-label">Register Patient</div>
-                        <small class="ql-sub">New Patient Record</small>
-                    </a>
-                </div>
-
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('clinic-logbooks.index') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-blue">
-                            <i class="bi bi-journal-text"></i>
-                        </div>
-                        <div class="ql-label">Daily Logbook</div>
-                        <small class="ql-sub">Walk-In &amp; Check-In</small>
-                    </a>
-                </div>
-
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('medical-consultations.create') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-forest">
-                            <i class="bi bi-clipboard2-pulse-fill"></i>
-                        </div>
-                        <div class="ql-label">Medical Consult</div>
-                        <small class="ql-sub">Clinical Examination</small>
-                    </a>
-                </div>
-
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('dental-consultations.create') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-cyan">
-                            <i class="bi bi-emoji-smile-fill"></i>
-                        </div>
-                        <div class="ql-label">Dental Checkup</div>
-                        <small class="ql-sub">Odontogram &amp; Oral</small>
-                    </a>
-                </div>
-
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('physical-examinations.create') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-teal">
-                            <i class="bi bi-file-earmark-medical-fill"></i>
-                        </div>
-                        <div class="ql-label">Physical Exam</div>
-                        <small class="ql-sub">Annual PE Form</small>
-                    </a>
-                </div>
-
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('inventory.dispensings.create') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-amber">
-                            <i class="bi bi-capsule"></i>
-                        </div>
-                        <div class="ql-label">Dispense Meds</div>
-                        <small class="ql-sub">Pharmacy Slip</small>
-                    </a>
-                </div>
-
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('inventory.stock-in') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-green">
-                            <i class="bi bi-box-arrow-in-down"></i>
-                        </div>
-                        <div class="ql-label">Stock-In Delivery</div>
-                        <small class="ql-sub">Receive Batch</small>
-                    </a>
-                </div>
-
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('inventory.stock-out') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-red">
-                            <i class="bi bi-box-arrow-up"></i>
-                        </div>
-                        <div class="ql-label">Stock-Out / Loss</div>
-                        <small class="ql-sub">Disposal &amp; Adjustment</small>
-                    </a>
-                </div>
-
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('reports.clinic.index') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-blue">
-                            <i class="bi bi-bar-chart-line-fill"></i>
-                        </div>
-                        <div class="ql-label">Morbidity Report</div>
-                        <small class="ql-sub">Clinical Analytics</small>
-                    </a>
-                </div>
-
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('reports.clinic.communicable') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-purple">
-                            <i class="bi bi-shield-virus"></i>
-                        </div>
-                        <div class="ql-label">Communicable</div>
-                        <small class="ql-sub">Disease Registry</small>
-                    </a>
-                </div>
-
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('reports.clinic.medical-dental') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-teal">
-                            <i class="bi bi-folder2-open"></i>
-                        </div>
-                        <div class="ql-label">Clinical Records</div>
-                        <small class="ql-sub">Medical &amp; Dental</small>
-                    </a>
-                </div>
-
-                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
-                    <a href="{{ route('audit-logs.index') }}" class="quick-launch-tile">
-                        <div class="ql-icon-box ql-gray">
-                            <i class="bi bi-shield-check"></i>
-                        </div>
-                        <div class="ql-label">Audit Logs</div>
-                        <small class="ql-sub">Security Audit Trail</small>
-                    </a>
-                </div>
-            </div>
+            @endcanany
+            @can('inventory.dispense')
+                <a href="{{ route('inventory.dispensings.create') }}" class="btn btn-outline-primary btn-sm px-3 py-2">
+                    <i class="bi bi-capsule me-1"></i> Dispense Medicine
+                </a>
+            @endcan
+            @can('inventory.reports')
+                <a href="{{ route('reports.clinic.index') }}" class="btn btn-outline-secondary btn-sm px-3 py-2">
+                    <i class="bi bi-file-earmark-bar-graph me-1"></i> Clinic Reports
+                </a>
+            @endcan
         </div>
     </div>
 
@@ -361,6 +250,162 @@
                     </span>
                     <span class="trend-compare">total issued</span>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4 border-0 shadow-sm" style="background: var(--app-card-bg); border: 1px solid var(--app-border-color) !important; border-radius: var(--app-card-radius);">
+        <div class="card-body p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded bg-primary-subtle text-primary" style="width: 28px; height: 28px;">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </span>
+                    <span class="fw-bold text-dark" style="font-size: 0.95rem;">Quick Actions</span>
+                </div>
+                <small class="text-muted">Direct access to daily clinical and inventory operations</small>
+            </div>
+
+            <div class="row g-2">
+                @can('patients.create')
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('patients.create') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-green">
+                                <i class="bi bi-person-plus-fill"></i>
+                            </div>
+                            <div class="ql-label">Register Patient</div>
+                            <small class="ql-sub">New Patient Record</small>
+                        </a>
+                    </div>
+                @endcan
+
+                @can('clinic-visits.view')
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('clinic-logbooks.index') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-blue">
+                                <i class="bi bi-journal-text"></i>
+                            </div>
+                            <div class="ql-label">Daily Logbook</div>
+                            <small class="ql-sub">Entrance Attendance</small>
+                        </a>
+                    </div>
+                @endcan
+
+                @can('medical-consultations.create')
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('medical-consultations.create') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-forest">
+                                <i class="bi bi-clipboard2-pulse-fill"></i>
+                            </div>
+                            <div class="ql-label">Medical Consult</div>
+                            <small class="ql-sub">Clinical Examination</small>
+                        </a>
+                    </div>
+                @endcan
+
+                @can('dental-consultations.create')
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('dental-consultations.create') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-cyan">
+                                <i class="bi bi-emoji-smile-fill"></i>
+                            </div>
+                            <div class="ql-label">Dental Checkup</div>
+                            <small class="ql-sub">Odontogram &amp; Oral</small>
+                        </a>
+                    </div>
+                @endcan
+
+                @can('physical-examinations.create')
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('physical-examinations.create') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-teal">
+                                <i class="bi bi-file-earmark-medical-fill"></i>
+                            </div>
+                            <div class="ql-label">Physical Exam</div>
+                            <small class="ql-sub">Annual PE Form</small>
+                        </a>
+                    </div>
+                @endcan
+
+                @can('inventory.dispense')
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('inventory.dispensings.create') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-amber">
+                                <i class="bi bi-capsule"></i>
+                            </div>
+                            <div class="ql-label">Dispense Meds</div>
+                            <small class="ql-sub">Pharmacy POS</small>
+                        </a>
+                    </div>
+                @endcan
+
+                @can('inventory.stock-in')
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('inventory.stock-in') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-green">
+                                <i class="bi bi-box-arrow-in-down"></i>
+                            </div>
+                            <div class="ql-label">Stock-In Delivery</div>
+                            <small class="ql-sub">Receive Batch</small>
+                        </a>
+                    </div>
+                @endcan
+
+                @can('inventory.stock-out')
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('inventory.stock-out') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-red">
+                                <i class="bi bi-box-arrow-up"></i>
+                            </div>
+                            <div class="ql-label">Stock-Out / Loss</div>
+                            <small class="ql-sub">Disposal &amp; Adjustment</small>
+                        </a>
+                    </div>
+                @endcan
+
+                @can('inventory.reports')
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('reports.clinic.index') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-blue">
+                                <i class="bi bi-bar-chart-line-fill"></i>
+                            </div>
+                            <div class="ql-label">Morbidity Report</div>
+                            <small class="ql-sub">Clinical Analytics</small>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('reports.clinic.communicable') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-purple">
+                                <i class="bi bi-shield-virus"></i>
+                            </div>
+                            <div class="ql-label">Communicable</div>
+                            <small class="ql-sub">Disease Registry</small>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('reports.clinic.medical-dental') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-teal">
+                                <i class="bi bi-folder2-open"></i>
+                            </div>
+                            <div class="ql-label">Clinical Records</div>
+                            <small class="ql-sub">Medical &amp; Dental</small>
+                        </a>
+                    </div>
+                @endcan
+
+                @can('audit-logs.view')
+                    <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                        <a href="{{ route('audit-logs.index') }}" class="quick-launch-tile">
+                            <div class="ql-icon-box ql-gray">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <div class="ql-label">Audit Logs</div>
+                            <small class="ql-sub">Security Audit Trail</small>
+                        </a>
+                    </div>
+                @endcan
             </div>
         </div>
     </div>

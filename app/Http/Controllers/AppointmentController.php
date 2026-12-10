@@ -22,8 +22,9 @@ class AppointmentController extends Controller
 
     public function index(Request $request): View|JsonResponse
     {
+        $scopedClinicianId = $request->user()?->scopedClinicianId();
         $date = $request->query('date', Carbon::today()->toDateString());
-        $clinicianId = $request->query('clinician_id');
+        $clinicianId = $scopedClinicianId ?? $request->query('clinician_id');
         $serviceType = $request->query('service_type');
         $status = $request->query('status');
         $priority = $request->query('priority');
@@ -32,7 +33,7 @@ class AppointmentController extends Controller
             $query = Appointment::query()
                 ->with(['patient.college', 'patient.program', 'clinician', 'bookedBy', 'clinicVisit'])
                 ->when($date !== 'all' && filled($date), fn ($q) => $q->whereDate('appointment_date', $date))
-                ->when($clinicianId, fn ($q) => $q->where('clinician_id', $clinicianId))
+                ->when($clinicianId !== null && $clinicianId !== '', fn ($q) => $q->where('clinician_id', $clinicianId))
                 ->when($serviceType, fn ($q) => $q->where('service_type', $serviceType))
                 ->when($status, fn ($q) => $q->where('status', $status))
                 ->when($priority, fn ($q) => $q->where('priority_level', $priority))
@@ -174,6 +175,7 @@ class AppointmentController extends Controller
 
         $today = Carbon::today()->toDateString();
         $todayCounts = Appointment::query()
+            ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
             ->whereDate('appointment_date', $today)
             ->selectRaw('COUNT(*) as total_today')
             ->selectRaw("SUM(CASE WHEN status = 'checked_in' THEN 1 ELSE 0 END) as waiting_today")
@@ -202,7 +204,8 @@ class AppointmentController extends Controller
 
     public function calendar(Request $request): View
     {
-        $clinicianId = $request->query('clinician_id');
+        $scopedClinicianId = $request->user()?->scopedClinicianId();
+        $clinicianId = $scopedClinicianId ?? $request->query('clinician_id');
         $serviceType = $request->query('service_type');
         $status = $request->query('status');
         $priority = $request->query('priority');
@@ -215,7 +218,7 @@ class AppointmentController extends Controller
         $endOfMonth = (clone $currentMonth)->endOfMonth();
 
         $appointments = Appointment::with(['patient.college', 'patient.program', 'clinician', 'clinicVisit'])
-            ->when($clinicianId, fn ($q) => $q->where('clinician_id', $clinicianId))
+            ->when($clinicianId !== null && $clinicianId !== '', fn ($q) => $q->where('clinician_id', $clinicianId))
             ->when($serviceType, fn ($q) => $q->where('service_type', $serviceType))
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($priority, fn ($q) => $q->where('priority_level', $priority))
@@ -290,6 +293,7 @@ class AppointmentController extends Controller
 
         $today = Carbon::today()->toDateString();
         $todayCounts = Appointment::query()
+            ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
             ->whereDate('appointment_date', $today)
             ->selectRaw('COUNT(*) as total_today')
             ->selectRaw("SUM(CASE WHEN status = 'checked_in' THEN 1 ELSE 0 END) as waiting_today")
@@ -430,6 +434,8 @@ class AppointmentController extends Controller
 
     public function checkIn(Appointment $appointment): RedirectResponse
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($appointment->clinician_id) ?? true, 403);
+
         if ($appointment->status === 'cancelled' || $appointment->status === 'completed') {
             return redirect()->back()->with('error', 'Cannot check in a completed or cancelled appointment.');
         }
@@ -444,6 +450,8 @@ class AppointmentController extends Controller
 
     public function startConsultation(Appointment $appointment): RedirectResponse
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($appointment->clinician_id) ?? true, 403);
+
         $appointment->update([
             'status' => 'in_consultation',
         ]);
@@ -463,6 +471,8 @@ class AppointmentController extends Controller
 
     public function cancel(Request $request, Appointment $appointment): RedirectResponse
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($appointment->clinician_id) ?? true, 403);
+
         $validated = $request->validate([
             'cancellation_reason' => ['nullable', 'string', 'max:255'],
         ]);
@@ -477,6 +487,8 @@ class AppointmentController extends Controller
 
     public function destroy(Appointment $appointment): RedirectResponse
     {
+        abort_unless(auth()->user()?->canAccessClinicianRecord($appointment->clinician_id) ?? true, 403);
+
         $num = $appointment->appointment_number;
         $appointment->delete();
 

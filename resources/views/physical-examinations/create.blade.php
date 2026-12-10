@@ -31,7 +31,16 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label required">Select Patient</label>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label required mb-0">Select Patient</label>
+                            @if (! $preselectedPatient)
+                                @can('patients.create')
+                                    <a href="{{ route('patients.create') }}" target="_blank" class="small fw-semibold text-primary text-decoration-none">
+                                        <i class="bi bi-person-plus-fill me-1"></i>+ New Patient
+                                    </a>
+                                @endcan
+                            @endif
+                        </div>
                         @if ($preselectedPatient)
                             <input type="hidden" name="patient_id" value="{{ $preselectedPatient->id }}">
                             <div class="p-2 border rounded bg-light d-flex align-items-center justify-content-between">

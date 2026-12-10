@@ -90,7 +90,7 @@ class DashboardAnalyticsService
         'periodontitis',
     ];
 
-    public function stats(): array
+    public function stats(?int $clinicianId = null): array
     {
         $today = Carbon::today();
         $thisMonth = Carbon::now()->startOfMonth();
@@ -98,19 +98,30 @@ class DashboardAnalyticsService
         $lastMonthEnd = Carbon::now()->subMonth()->endOfMonth();
 
         $visitsByType = ClinicVisit::query()
+            ->when($clinicianId !== null, fn ($q) => $q->where('clinician_id', $clinicianId))
             ->selectRaw('visit_type, COUNT(*) as aggregate')
             ->groupBy('visit_type')
             ->pluck('aggregate', 'visit_type');
 
         $visitsByClass = ClinicVisit::query()
+            ->when($clinicianId !== null, fn ($q) => $q->where('clinician_id', $clinicianId))
             ->selectRaw('patient_classification, COUNT(*) as aggregate')
             ->groupBy('patient_classification')
             ->pluck('aggregate', 'patient_classification');
 
         $totalVisits = (int) $visitsByType->sum();
-        $todayVisits = ClinicVisit::whereDate('visit_date', $today)->count();
-        $thisMonthVisits = ClinicVisit::where('visit_date', '>=', $thisMonth)->count();
-        $lastMonthVisits = ClinicVisit::whereBetween('visit_date', [$lastMonthStart, $lastMonthEnd])->count();
+        $todayVisits = ClinicVisit::query()
+            ->when($clinicianId !== null, fn ($q) => $q->where('clinician_id', $clinicianId))
+            ->whereDate('visit_date', $today)
+            ->count();
+        $thisMonthVisits = ClinicVisit::query()
+            ->when($clinicianId !== null, fn ($q) => $q->where('clinician_id', $clinicianId))
+            ->where('visit_date', '>=', $thisMonth)
+            ->count();
+        $lastMonthVisits = ClinicVisit::query()
+            ->when($clinicianId !== null, fn ($q) => $q->where('clinician_id', $clinicianId))
+            ->whereBetween('visit_date', [$lastMonthStart, $lastMonthEnd])
+            ->count();
 
         $studentVisits = (int) ($visitsByClass['student'] ?? 0);
         $employeeVisits = (int) ($visitsByClass['faculty'] ?? 0)
@@ -132,12 +143,21 @@ class DashboardAnalyticsService
         $studentsCount = (int) ($patientsByType['student'] ?? 0);
         $employeesCount = (int) ($patientsByType['employee'] ?? 0);
 
-        $totalPE = PhysicalExamination::count();
-        $completedPE = PhysicalExamination::where('status', 'completed')->count();
+        $totalPE = PhysicalExamination::query()
+            ->when($clinicianId !== null, fn ($q) => $q->where('clinician_id', $clinicianId))
+            ->count();
+        $completedPE = PhysicalExamination::query()
+            ->when($clinicianId !== null, fn ($q) => $q->where('clinician_id', $clinicianId))
+            ->where('status', 'completed')
+            ->count();
 
         $totalMedicines = Medicine::where('is_active', true)->count();
-        $totalDispensedUnits = (int) MedicineDispensingItem::sum('quantity');
-        $totalDispensingOrders = MedicineDispensing::count();
+        $totalDispensedUnits = (int) MedicineDispensingItem::query()
+            ->when($clinicianId !== null, fn ($q) => $q->whereHas('dispensing', fn ($d) => $d->where('clinician_id', $clinicianId)))
+            ->sum('quantity');
+        $totalDispensingOrders = MedicineDispensing::query()
+            ->when($clinicianId !== null, fn ($q) => $q->where('clinician_id', $clinicianId))
+            ->count();
 
         $lowStockCount = Medicine::where('is_active', true)
             ->with(['batches' => fn ($q) => $q->where('expiration_date', '>', now())])

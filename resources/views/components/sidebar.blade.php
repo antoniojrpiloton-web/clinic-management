@@ -196,88 +196,104 @@
                         <span>Physical Exam Registry</span>
                     </a>
                 </li>
-                <li>
-                    <a href="{{ route('clinicians.index') }}" @class(['submenu-link', 'active' => request()->routeIs('clinicians.*')])>
-                        <span>Healthcare Providers</span>
-                    </a>
-                </li>
+                @can('clinicians.view')
+                    <li>
+                        <a href="{{ route('clinicians.index') }}" @class(['submenu-link', 'active' => request()->routeIs('clinicians.*')])>
+                            <span>Healthcare Providers</span>
+                        </a>
+                    </li>
+                @endcan
             </ul>
         </div>
 
-        <div class="nav-heading">PHARMACY &amp; INVENTORY</div>
+        @canany(['inventory.view', 'inventory.dispense', 'inventory.stock-in', 'inventory.stock-out', 'medicines.view', 'medicine-categories.view'])
+            <div class="nav-heading">PHARMACY &amp; INVENTORY</div>
+        @endcanany
 
-        {{-- Pharmacy & Dispensing --}}
-        <button
-            type="button"
-            @class(['nav-dropdown-toggle', 'active' => $dispensingActive])
-            data-bs-toggle="collapse"
-            data-bs-target="#submenu-pharmacy-dispensing"
-            aria-expanded="{{ $dispensingActive ? 'true' : 'false' }}"
-        >
-            <div class="nav-left">
-                <i class="bi bi-capsule-pill menu-icon"></i>
-                <span>Pharmacy &amp; Dispensing</span>
+        @canany(['inventory.view', 'inventory.dispense', 'medicines.view', 'medicine-categories.view'])
+            <button
+                type="button"
+                @class(['nav-dropdown-toggle', 'active' => $dispensingActive])
+                data-bs-toggle="collapse"
+                data-bs-target="#submenu-pharmacy-dispensing"
+                aria-expanded="{{ $dispensingActive ? 'true' : 'false' }}"
+            >
+                <div class="nav-left">
+                    <i class="bi bi-capsule-pill menu-icon"></i>
+                    <span>Pharmacy &amp; Dispensing</span>
+                </div>
+                <i class="bi bi-chevron-right menu-chevron"></i>
+            </button>
+            <div @class(['collapse', 'show' => $dispensingActive]) id="submenu-pharmacy-dispensing">
+                <ul class="sidebar-submenu">
+                    @canany(['inventory.view', 'inventory.dispense'])
+                        <li>
+                            <a href="{{ route('inventory.dispensings.index') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.dispensings.*')])>
+                                <span>Medicine Dispensing</span>
+                            </a>
+                        </li>
+                    @endcanany
+                    @can('medicines.view')
+                        <li>
+                            <a href="{{ route('medicines.index') }}" @class(['submenu-link', 'active' => request()->routeIs('medicines.*')])>
+                                <span>Medicine Masterlist</span>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('medicine-categories.view')
+                        <li>
+                            <a href="{{ route('medicine-categories.index') }}" @class(['submenu-link', 'active' => request()->routeIs('medicine-categories.*')])>
+                                <span>Medicine Categories</span>
+                            </a>
+                        </li>
+                    @endcan
+                </ul>
             </div>
-            <i class="bi bi-chevron-right menu-chevron"></i>
-        </button>
-        <div @class(['collapse', 'show' => $dispensingActive]) id="submenu-pharmacy-dispensing">
-            <ul class="sidebar-submenu">
-                <li>
-                    <a href="{{ route('inventory.dispensings.index') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.dispensings.*')])>
-                        <span>Medicine Dispensing</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('medicines.index') }}" @class(['submenu-link', 'active' => request()->routeIs('medicines.*')])>
-                        <span>Medicine Masterlist</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('medicine-categories.index') }}" @class(['submenu-link', 'active' => request()->routeIs('medicine-categories.*')])>
-                        <span>Medicine Categories</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+        @endcanany
 
-        {{-- Stock & Inventory (Under Development) --}}
-        <button
-            type="button"
-            @class(['nav-dropdown-toggle', 'active' => $stockActive])
-            data-bs-toggle="collapse"
-            data-bs-target="#submenu-pharmacy-stock"
-            aria-expanded="{{ $stockActive ? 'true' : 'false' }}"
-        >
-            <div class="nav-left">
-                <i class="bi bi-boxes menu-icon"></i>
-                <span>Stock &amp; Inventory</span>
+        @canany(['inventory.stock-in', 'inventory.stock-out'])
+            <button
+                type="button"
+                @class(['nav-dropdown-toggle', 'active' => $stockActive])
+                data-bs-toggle="collapse"
+                data-bs-target="#submenu-pharmacy-stock"
+                aria-expanded="{{ $stockActive ? 'true' : 'false' }}"
+            >
+                <div class="nav-left">
+                    <i class="bi bi-boxes menu-icon"></i>
+                    <span>Stock &amp; Inventory</span>
+                </div>
+                <i class="bi bi-chevron-right menu-chevron"></i>
+            </button>
+            <div @class(['collapse', 'show' => $stockActive]) id="submenu-pharmacy-stock">
+                <ul class="sidebar-submenu">
+                    @can('inventory.stock-in')
+                        <li>
+                            <a href="{{ route('inventory.stock-in') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.stock-in')])>
+                                <span>Receive Stock (Stock-In)</span>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('inventory.stock-out')
+                        <li>
+                            <a href="{{ route('inventory.stock-out') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.stock-out')])>
+                                <span>Deduct Stock (Stock-Out)</span>
+                            </a>
+                        </li>
+                    @endcan
+                    <li>
+                        <a href="{{ route('inventory.expirations') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.expirations')])>
+                            <span>Expiration Monitoring</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('inventory.transactions') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.transactions')])>
+                            <span>Transaction Ledger</span>
+                        </a>
+                    </li>
+                </ul>
             </div>
-            <i class="bi bi-chevron-right menu-chevron"></i>
-        </button>
-        <div @class(['collapse', 'show' => $stockActive]) id="submenu-pharmacy-stock">
-            <ul class="sidebar-submenu">
-                <li>
-                    <a href="{{ route('inventory.stock-in') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.stock-in')])>
-                        <span>Receive Stock (Stock-In)</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('inventory.stock-out') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.stock-out')])>
-                        <span>Deduct Stock (Stock-Out)</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('inventory.expirations') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.expirations')])>
-                        <span>Expiration Monitoring</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('inventory.transactions') }}" @class(['submenu-link', 'active' => request()->routeIs('inventory.transactions')])>
-                        <span>Transaction Ledger</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+        @endcanany
 
         <div class="nav-heading">REPORTS &amp; ANALYTICS</div>
 
@@ -347,134 +363,142 @@
             </ul>
         </div>
 
-        <div class="nav-heading">SETTINGS &amp; ADMINISTRATION</div>
+        @canany(['users.view', 'roles.view', 'permissions.view', 'audit-logs.view', 'settings.manage', 'academic-years.view', 'colleges.view', 'programs.view', 'backups.view'])
+            <div class="nav-heading">SETTINGS &amp; ADMINISTRATION</div>
+        @endcanany
 
-        <button
-            type="button"
-            @class(['nav-dropdown-toggle', 'active' => $adminActive])
-            data-bs-toggle="collapse"
-            data-bs-target="#submenu-admin"
-            aria-expanded="{{ $adminActive ? 'true' : 'false' }}"
-        >
-            <div class="nav-left">
-                <i class="bi bi-shield-lock menu-icon"></i>
-                <span>Administration</span>
+        @canany(['users.view', 'roles.view', 'permissions.view', 'audit-logs.view'])
+            <button
+                type="button"
+                @class(['nav-dropdown-toggle', 'active' => $adminActive])
+                data-bs-toggle="collapse"
+                data-bs-target="#submenu-admin"
+                aria-expanded="{{ $adminActive ? 'true' : 'false' }}"
+            >
+                <div class="nav-left">
+                    <i class="bi bi-shield-lock menu-icon"></i>
+                    <span>Administration</span>
+                </div>
+                <i class="bi bi-chevron-right menu-chevron"></i>
+            </button>
+            <div @class(['collapse', 'show' => $adminActive]) id="submenu-admin">
+                <ul class="sidebar-submenu">
+                    @can('users.view')
+                        <li>
+                            <a href="{{ route('users.index') }}" @class(['submenu-link', 'active' => request()->routeIs('users.*')])>
+                                <span>User Management</span>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('roles.view')
+                        <li>
+                            <a href="{{ route('roles.index') }}" @class(['submenu-link', 'active' => request()->routeIs('roles.*')])>
+                                <span>Roles</span>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('permissions.view')
+                        <li>
+                            <a href="{{ route('permissions.index') }}" @class(['submenu-link', 'active' => request()->routeIs('permissions.*')])>
+                                <span>Permissions</span>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('audit-logs.view')
+                        <li>
+                            <a href="{{ route('audit-logs.index') }}" @class(['submenu-link', 'active' => request()->routeIs('audit-logs.*')])>
+                                <span>Activity Logs</span>
+                            </a>
+                        </li>
+                    @endcan
+                </ul>
             </div>
-            <i class="bi bi-chevron-right menu-chevron"></i>
-        </button>
-        <div @class(['collapse', 'show' => $adminActive]) id="submenu-admin">
-            <ul class="sidebar-submenu">
-                @can('users.view')
-                    <li>
-                        <a href="{{ route('users.index') }}" @class(['submenu-link', 'active' => request()->routeIs('users.*')])>
-                            <span>User Management</span>
-                        </a>
-                    </li>
-                @endcan
-                @can('roles.view')
-                    <li>
-                        <a href="{{ route('roles.index') }}" @class(['submenu-link', 'active' => request()->routeIs('roles.*')])>
-                            <span>Roles</span>
-                        </a>
-                    </li>
-                @endcan
-                @can('permissions.view')
-                    <li>
-                        <a href="{{ route('permissions.index') }}" @class(['submenu-link', 'active' => request()->routeIs('permissions.*')])>
-                            <span>Permissions</span>
-                        </a>
-                    </li>
-                @endcan
-                @can('audit-logs.view')
-                    <li>
-                        <a href="{{ route('audit-logs.index') }}" @class(['submenu-link', 'active' => request()->routeIs('audit-logs.*')])>
-                            <span>Activity Logs</span>
-                        </a>
-                    </li>
-                @endcan
-            </ul>
-        </div>
+        @endcanany
 
-        <button
-            type="button"
-            @class(['nav-dropdown-toggle', 'active' => $configActive])
-            data-bs-toggle="collapse"
-            data-bs-target="#submenu-config"
-            aria-expanded="{{ $configActive ? 'true' : 'false' }}"
-        >
-            <div class="nav-left">
-                <i class="bi bi-sliders2 menu-icon"></i>
-                <span>Configuration</span>
+        @canany(['settings.manage', 'academic-years.view', 'colleges.view', 'programs.view'])
+            <button
+                type="button"
+                @class(['nav-dropdown-toggle', 'active' => $configActive])
+                data-bs-toggle="collapse"
+                data-bs-target="#submenu-config"
+                aria-expanded="{{ $configActive ? 'true' : 'false' }}"
+            >
+                <div class="nav-left">
+                    <i class="bi bi-sliders2 menu-icon"></i>
+                    <span>Configuration</span>
+                </div>
+                <i class="bi bi-chevron-right menu-chevron"></i>
+            </button>
+            <div @class(['collapse', 'show' => $configActive]) id="submenu-config">
+                <ul class="sidebar-submenu">
+                    @can('settings.manage')
+                        <li>
+                            <a href="{{ route('settings.edit') }}#clinic-info" class="submenu-link">
+                                <span>Clinic Information</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('settings.edit') }}" @class(['submenu-link', 'active' => request()->routeIs('settings.*') && ! str_contains(request()->fullUrl(), '#clinic-info')])>
+                                <span>System Settings</span>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('academic-years.view')
+                        <li>
+                            <a href="{{ route('academic-years.index') }}" @class(['submenu-link', 'active' => request()->routeIs('academic-years.*')])>
+                                <span>Academic Year</span>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('colleges.view')
+                        <li>
+                            <a href="{{ route('colleges.index') }}" @class(['submenu-link', 'active' => request()->routeIs('colleges.*')])>
+                                <span>Colleges &amp; Depts</span>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('programs.view')
+                        <li>
+                            <a href="{{ route('programs.index') }}" @class(['submenu-link', 'active' => request()->routeIs('programs.*')])>
+                                <span>Programs</span>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('settings.manage')
+                        <li>
+                            <a href="{{ route('disease-categories.index') }}" @class(['submenu-link', 'active' => request()->routeIs('disease-categories.*')])>
+                                <span>Disease Categories</span>
+                            </a>
+                        </li>
+                    @endcan
+                </ul>
             </div>
-            <i class="bi bi-chevron-right menu-chevron"></i>
-        </button>
-        <div @class(['collapse', 'show' => $configActive]) id="submenu-config">
-            <ul class="sidebar-submenu">
-                @can('settings.manage')
-                    <li>
-                        <a href="{{ route('settings.edit') }}#clinic-info" class="submenu-link">
-                            <span>Clinic Information</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('settings.edit') }}" @class(['submenu-link', 'active' => request()->routeIs('settings.*') && ! str_contains(request()->fullUrl(), '#clinic-info')])>
-                            <span>System Settings</span>
-                        </a>
-                    </li>
-                @endcan
-                @can('academic-years.view')
-                    <li>
-                        <a href="{{ route('academic-years.index') }}" @class(['submenu-link', 'active' => request()->routeIs('academic-years.*')])>
-                            <span>Academic Year</span>
-                        </a>
-                    </li>
-                @endcan
-                @can('colleges.view')
-                    <li>
-                        <a href="{{ route('colleges.index') }}" @class(['submenu-link', 'active' => request()->routeIs('colleges.*')])>
-                            <span>Colleges &amp; Depts</span>
-                        </a>
-                    </li>
-                @endcan
-                @can('programs.view')
-                    <li>
-                        <a href="{{ route('programs.index') }}" @class(['submenu-link', 'active' => request()->routeIs('programs.*')])>
-                            <span>Programs</span>
-                        </a>
-                    </li>
-                @endcan
-                @can('medical-consultations.view')
-                    <li>
-                        <a href="{{ route('disease-categories.index') }}" @class(['submenu-link', 'active' => request()->routeIs('disease-categories.*')])>
-                            <span>Disease Categories</span>
-                        </a>
-                    </li>
-                @endcan
-            </ul>
-        </div>
+        @endcanany
 
-        <button
-            type="button"
-            @class(['nav-dropdown-toggle', 'active' => $dbActive])
-            data-bs-toggle="collapse"
-            data-bs-target="#submenu-db"
-            aria-expanded="{{ $dbActive ? 'true' : 'false' }}"
-        >
-            <div class="nav-left">
-                <i class="bi bi-database menu-icon"></i>
-                <span>Database</span>
+        @can('backups.view')
+            <button
+                type="button"
+                @class(['nav-dropdown-toggle', 'active' => $dbActive])
+                data-bs-toggle="collapse"
+                data-bs-target="#submenu-db"
+                aria-expanded="{{ $dbActive ? 'true' : 'false' }}"
+            >
+                <div class="nav-left">
+                    <i class="bi bi-database menu-icon"></i>
+                    <span>Database</span>
+                </div>
+                <i class="bi bi-chevron-right menu-chevron"></i>
+            </button>
+            <div @class(['collapse', 'show' => $dbActive]) id="submenu-db">
+                <ul class="sidebar-submenu">
+                    <li>
+                        <a href="{{ route('backups.index') }}" @class(['submenu-link', 'active' => request()->routeIs('backups.*')])>
+                            <span>Backup Management</span>
+                        </a>
+                    </li>
+                </ul>
             </div>
-            <i class="bi bi-chevron-right menu-chevron"></i>
-        </button>
-        <div @class(['collapse', 'show' => $dbActive]) id="submenu-db">
-            <ul class="sidebar-submenu">
-                <li>
-                    <a href="{{ route('backups.index') }}" @class(['submenu-link', 'active' => request()->routeIs('backups.*')])>
-                        <span>Backup Management</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
+        @endcan
     </nav>
 
     @if ($user)

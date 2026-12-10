@@ -12,6 +12,7 @@ class MedicalProfileController extends Controller
 {
     public function show(Patient $patient): View
     {
+        $patient->load(['medicalProfile', 'college', 'program']);
         $profile = $patient->medicalProfile ?? new MedicalProfile(['patient_id' => $patient->id]);
 
         return view('medical-profiles.show', [
@@ -22,6 +23,7 @@ class MedicalProfileController extends Controller
 
     public function edit(Patient $patient): View
     {
+        $patient->load(['medicalProfile', 'college', 'program']);
         $profile = $patient->medicalProfile ?? new MedicalProfile(['patient_id' => $patient->id]);
 
         return view('medical-profiles.edit', [

@@ -14,7 +14,14 @@
     <div class="card-body">
         <div class="row g-3">
             <div class="col-md-7">
-                <label class="form-label required">Patient</label>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label required mb-0">Patient</label>
+                    @can('patients.create')
+                        <a href="{{ route('patients.create') }}" target="_blank" class="small fw-semibold text-primary text-decoration-none">
+                            <i class="bi bi-person-plus-fill me-1"></i>+ New Patient
+                        </a>
+                    @endcan
+                </div>
                 <select name="patient_id" id="patient_id" class="form-select @error('patient_id') is-invalid @enderror" data-ajax-url="{{ route('select2.patients') }}" data-placeholder="Search patient by ID number, first name, or last name..." required>
                     @if(old('patient_id') || $preselectedPatient)
                         @php

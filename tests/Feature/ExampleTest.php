@@ -21,7 +21,7 @@ class ExampleTest extends TestCase
         $this->get('/')->assertRedirect(route('login'));
     }
 
-    public function test_all_milestone_stub_pages_render_ongoing_development_card(): void
+    public function test_all_core_module_pages_render_successfully(): void
     {
         $admin = User::role(User::SUPER_ADMIN_ROLE)->first();
 
@@ -47,8 +47,7 @@ class ExampleTest extends TestCase
         foreach ($routes as $url) {
             $response = $this->actingAs($admin)->get($url);
             $response->assertOk();
-            $response->assertSee('In Development');
-            $response->assertSee('Back to Dashboard');
+            $response->assertDontSee('In Development');
         }
     }
 }

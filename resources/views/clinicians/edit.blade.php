@@ -90,7 +90,7 @@
                         @enderror
                     </div>
 
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <label class="form-label">Phone / Mobile Number</label>
                         <input type="text" name="phone" value="{{ old('phone', $clinician->phone) }}" class="form-control">
                         @error('phone')
@@ -98,7 +98,7 @@
                         @enderror
                     </div>
 
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <label class="form-label">Email Address</label>
                         <input type="email" name="email" value="{{ old('email', $clinician->email) }}" class="form-control">
                         @error('email')
@@ -106,18 +106,7 @@
                         @enderror
                     </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Link to System User Account (Optional)</label>
-                        <select name="user_id" class="form-select">
-                            <option value="">None / External Provider</option>
-                            @foreach ($users as $u)
-                                <option value="{{ $u->id }}" @selected(old('user_id', $clinician->user_id) == $u->id)>{{ $u->name }} ({{ $u->email }})</option>
-                            @endforeach
-                        </select>
-                        @error('user_id')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
-                        @enderror
-                    </div>
+                    @include('clinicians.partials.account-access')
 
                     <div class="col-12 mt-4">
                         <div class="form-check form-switch">

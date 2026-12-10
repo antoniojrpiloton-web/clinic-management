@@ -56,10 +56,13 @@ abstract class ClinicRecordController extends Controller implements HasMiddlewar
 
     public function index(Request $request): View|JsonResponse
     {
+        $scopedClinicianId = $request->user()?->scopedClinicianId();
+
         if ($request->ajax()) {
             $query = ClinicVisit::query()
                 ->with(['patient', 'clinician', 'recorder', $this->detailRelation()])
                 ->ofType($this->visitType())
+                ->when($scopedClinicianId !== null, fn ($q) => $q->where('clinician_id', $scopedClinicianId))
                 ->filter($request->only(['patient_classification', 'status', 'disposition', 'college_id', 'date_from', 'date_to']))
                 ->latest('visit_date');
 
@@ -67,7 +70,7 @@ abstract class ClinicRecordController extends Controller implements HasMiddlewar
         }
 
         return view(static::routePrefix().'.index', [
-            'stats' => $this->visitService->stats($this->visitType()),
+            'stats' => $this->visitService->stats($this->visitType(), $scopedClinicianId),
             'colleges' => College::orderBy('name')->get(),
             'meta' => ClinicVisit::TYPES[$this->visitType()],
             'routePrefix' => static::routePrefix(),
@@ -125,7 +128,14 @@ abstract class ClinicRecordController extends Controller implements HasMiddlewar
         $this->ensureType($visit);
         $visit->load(['patient.college', 'patient.program', 'patient.medicalProfile', 'college', 'program', 'clinician', 'recorder', 'medicineDispensing.items.medicine', $this->detailRelation()]);
 
-        $previousVisits = ClinicVisit::where('patient_id', $visit->patient_id)
+        $previousVisits = ClinicVisit::with([
+            'medicalConsultation',
+            'dentalConsultation',
+            'emergencyRecord',
+            'firstAidRecord',
+            'physicalExamination',
+        ])
+            ->where('patient_id', $visit->patient_id)
             ->where('id', '!=', $visit->id)
             ->latest('visit_date')
             ->take(5)
@@ -188,6 +198,7 @@ abstract class ClinicRecordController extends Controller implements HasMiddlewar
     protected function ensureType(ClinicVisit $visit): void
     {
         abort_unless($visit->visit_type === $this->visitType(), 404);
+        abort_unless(auth()->user()?->canAccessClinicianRecord($visit->clinician_id) ?? true, 403);
     }
 
     protected function newDetail(): Model

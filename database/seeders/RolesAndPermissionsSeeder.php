@@ -81,26 +81,42 @@ class RolesAndPermissionsSeeder extends Seeder
             'physical-exam-schedules.view', 'physical-exam-schedules.create', 'physical-exam-schedules.edit', 'physical-exam-schedules.delete',
         ]);
 
-        foreach (['Doctor', 'Nurse'] as $role) {
-            Role::findOrCreate($role, 'web')->syncPermissions([
-                'dashboard.view',
-                'clinicians.view', 'clinicians.create', 'clinicians.edit',
-                'patients.view', 'patients.create', 'patients.edit',
-                'students.view', 'students.create', 'students.edit',
-                'employees.view', 'employees.create', 'employees.edit',
-                'physical-examinations.view', 'physical-examinations.create', 'physical-examinations.edit', 'physical-examinations.print',
-                'medical-profiles.view', 'medical-profiles.edit',
-                'medical-certificates.view', 'medical-certificates.create', 'medical-certificates.print',
-                'medicines.view', 'medicines.create', 'medicines.edit',
-                'inventory.view', 'inventory.stock-in', 'inventory.stock-out', 'inventory.dispense', 'inventory.reports',
-                'clinic-visits.view', 'clinic-visits.create', 'clinic-visits.edit',
-                'medical-consultations.view', 'medical-consultations.create', 'medical-consultations.edit',
-                'dental-consultations.view', 'dental-consultations.create', 'dental-consultations.edit',
-                'emergency-records.view', 'emergency-records.create', 'emergency-records.edit',
-                'first-aid-records.view', 'first-aid-records.create', 'first-aid-records.edit',
-                'physical-exam-schedules.view', 'physical-exam-schedules.create', 'physical-exam-schedules.edit',
-            ]);
-        }
+        Role::findOrCreate('Doctor', 'web')->syncPermissions([
+            'dashboard.view',
+            'patients.view', 'patients.create', 'patients.edit',
+            'students.view', 'students.create', 'students.edit',
+            'employees.view', 'employees.create', 'employees.edit',
+            'physical-examinations.view', 'physical-examinations.create', 'physical-examinations.edit', 'physical-examinations.print',
+            'medical-profiles.view', 'medical-profiles.edit',
+            'medical-certificates.view', 'medical-certificates.create', 'medical-certificates.print',
+            'inventory.view', 'inventory.dispense', 'inventory.reports',
+            'clinic-visits.view', 'clinic-visits.create', 'clinic-visits.edit',
+            'medical-consultations.view', 'medical-consultations.create', 'medical-consultations.edit',
+            'dental-consultations.view', 'dental-consultations.create', 'dental-consultations.edit',
+            'emergency-records.view', 'emergency-records.create', 'emergency-records.edit',
+            'first-aid-records.view', 'first-aid-records.create', 'first-aid-records.edit',
+            'physical-exam-schedules.view', 'physical-exam-schedules.create', 'physical-exam-schedules.edit',
+        ]);
+
+        Role::findOrCreate('Nurse', 'web')->syncPermissions([
+            'dashboard.view',
+            'clinicians.view', 'clinicians.create', 'clinicians.edit',
+            'patients.view', 'patients.create', 'patients.edit',
+            'students.view', 'students.create', 'students.edit',
+            'employees.view', 'employees.create', 'employees.edit',
+            'physical-examinations.view', 'physical-examinations.create', 'physical-examinations.edit', 'physical-examinations.print',
+            'medical-profiles.view', 'medical-profiles.edit',
+            'medical-certificates.view', 'medical-certificates.create', 'medical-certificates.print',
+            'medicines.view', 'medicines.create', 'medicines.edit',
+            'medicine-categories.view', 'medicine-categories.create', 'medicine-categories.edit',
+            'inventory.view', 'inventory.stock-in', 'inventory.stock-out', 'inventory.dispense', 'inventory.reports',
+            'clinic-visits.view', 'clinic-visits.create', 'clinic-visits.edit',
+            'medical-consultations.view', 'medical-consultations.create', 'medical-consultations.edit',
+            'dental-consultations.view', 'dental-consultations.create', 'dental-consultations.edit',
+            'emergency-records.view', 'emergency-records.create', 'emergency-records.edit',
+            'first-aid-records.view', 'first-aid-records.create', 'first-aid-records.edit',
+            'physical-exam-schedules.view', 'physical-exam-schedules.create', 'physical-exam-schedules.edit',
+        ]);
 
         Role::findOrCreate('Receptionist', 'web')->syncPermissions([
             'dashboard.view',

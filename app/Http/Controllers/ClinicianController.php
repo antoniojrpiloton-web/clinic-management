@@ -10,8 +10,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Role;
 use Yajra\DataTables\Facades\DataTables;
 
 class ClinicianController extends Controller implements HasMiddleware
@@ -32,7 +35,7 @@ class ClinicianController extends Controller implements HasMiddleware
     {
         if ($request->ajax()) {
             $query = Clinician::query()
-                ->with('user')
+                ->with('user.roles')
                 ->when($request->filled('type'), fn ($q) => $q->where('type', $request->type))
                 ->when($request->filled('status'), fn ($q) => $q->where('is_active', $request->status === 'active'))
                 ->when($request->filled('search.value'), function ($q) use ($request) {
@@ -54,8 +57,12 @@ class ClinicianController extends Controller implements HasMiddleware
                     $type = e($c->type);
                     $spec = $c->specialization ? ' &bull; '.e($c->specialization) : '';
 
+                    $accessBadge = $c->user
+                        ? '<span class="badge bg-success-subtle text-success border border-success-subtle py-0 px-2" style="font-size: 0.68rem;"><i class="bi bi-key-fill me-1"></i>Login: '.e($c->user->roles->first()?->name ?? 'User').'</span>'
+                        : '<span class="badge bg-light text-muted border py-0 px-2" style="font-size: 0.68rem;">No Login</span>';
+
                     return "<div>
-                        <div class=\"fw-bold text-dark\">{$name}</div>
+                        <div class=\"fw-bold text-dark d-flex align-items-center gap-2 flex-wrap\">{$name} {$accessBadge}</div>
                         <div class=\"small text-muted d-flex align-items-center gap-1 mt-1\">
                             <span class=\"badge {$badgeClass} py-0 px-2\" style=\"font-size: 0.7rem;\">{$type}</span>
                             <span>{$title}{$spec}</span>
@@ -135,16 +142,20 @@ class ClinicianController extends Controller implements HasMiddleware
     public function create(): View
     {
         $users = User::orderBy('name')->get();
+        $roles = Role::where('name', '!=', User::SUPER_ADMIN_ROLE)->orderBy('name')->get();
 
         return view('clinicians.create', [
             'clinician' => new Clinician,
             'users' => $users,
+            'roles' => $roles,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $accountMode = $request->input('account_mode', $request->filled('user_id') ? 'existing' : 'none');
+
+        $rules = [
             'name' => ['required', 'string', 'max:120'],
             'type' => ['required', 'string', 'in:Doctor,Nurse,Dentist,Other'],
             'title' => ['required', 'string', 'max:100'],
@@ -153,33 +164,84 @@ class ClinicianController extends Controller implements HasMiddleware
             'specialization' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:35'],
             'email' => ['nullable', 'email', 'max:120'],
+            'account_mode' => ['nullable', 'in:none,existing,create'],
             'user_id' => ['nullable', 'exists:users,id'],
             'is_active' => ['nullable', 'boolean'],
-        ]);
+        ];
 
-        $validated['is_active'] = $request->boolean('is_active', true);
+        if ($accountMode === 'create') {
+            abort_unless($request->user()?->can('users.create'), 403);
+            $rules['login_email'] = ['required', 'email', 'max:191', 'unique:users,email'];
+            $rules['login_password'] = ['required', 'confirmed', Password::min(8)];
+            $rules['login_role'] = ['required', 'string', Rule::exists('roles', 'name')->whereNot('name', User::SUPER_ADMIN_ROLE)];
+        }
 
-        $clinician = Clinician::create($validated);
+        $validated = $request->validate($rules);
+        $isActive = $request->boolean('is_active', true);
+
+        $clinician = DB::transaction(function () use ($validated, $accountMode, $isActive) {
+            $userId = $accountMode === 'existing' ? ($validated['user_id'] ?? null) : null;
+
+            if ($accountMode === 'create') {
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'email' => $validated['login_email'],
+                    'phone' => $validated['phone'] ?? null,
+                    'password' => $validated['login_password'],
+                    'is_active' => $isActive,
+                    'email_verified_at' => now(),
+                ]);
+                $user->assignRole($validated['login_role']);
+                $userId = $user->id;
+
+                $this->auditLogger->log('created', "Created system login account for provider {$user->name} ({$validated['login_role']})", $user);
+            }
+
+            $clinicianData = [
+                'name' => $validated['name'],
+                'type' => $validated['type'],
+                'title' => $validated['title'],
+                'license_number' => $validated['license_number'],
+                'ptr_number' => $validated['ptr_number'] ?? null,
+                'specialization' => $validated['specialization'] ?? null,
+                'phone' => $validated['phone'] ?? null,
+                'email' => $validated['email'] ?? ($accountMode === 'create' ? $validated['login_email'] : null),
+                'user_id' => $userId,
+                'is_active' => $isActive,
+            ];
+
+            return Clinician::create($clinicianData);
+        });
 
         $this->auditLogger->log('created', "Added healthcare provider {$clinician->name} ({$clinician->type})", $clinician);
 
+        $msg = $accountMode === 'create'
+            ? "Healthcare Provider {$clinician->name} and system login credentials created successfully."
+            : "Healthcare Provider {$clinician->name} added successfully.";
+
         return redirect()->route('clinicians.index')
-            ->with('success', "Healthcare Provider {$clinician->name} added successfully.");
+            ->with('success', $msg);
     }
 
     public function edit(Clinician $clinician): View
     {
+        $clinician->load('user.roles');
         $users = User::orderBy('name')->get();
+        $roles = Role::where('name', '!=', User::SUPER_ADMIN_ROLE)->orderBy('name')->get();
 
         return view('clinicians.edit', [
             'clinician' => $clinician,
             'users' => $users,
+            'roles' => $roles,
         ]);
     }
 
     public function update(Request $request, Clinician $clinician): RedirectResponse
     {
-        $validated = $request->validate([
+        $defaultMode = $clinician->user_id ? 'existing' : 'none';
+        $accountMode = $request->input('account_mode', $request->filled('user_id') ? 'existing' : $defaultMode);
+
+        $rules = [
             'name' => ['required', 'string', 'max:120'],
             'type' => ['required', 'string', 'in:Doctor,Nurse,Dentist,Other'],
             'title' => ['required', 'string', 'max:100'],
@@ -188,13 +250,58 @@ class ClinicianController extends Controller implements HasMiddleware
             'specialization' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:35'],
             'email' => ['nullable', 'email', 'max:120'],
+            'account_mode' => ['nullable', 'in:none,existing,create'],
             'user_id' => ['nullable', 'exists:users,id'],
             'is_active' => ['nullable', 'boolean'],
-        ]);
+        ];
 
-        $validated['is_active'] = $request->boolean('is_active');
+        if ($accountMode === 'create') {
+            abort_unless($request->user()?->can('users.create'), 403);
+            $rules['login_email'] = ['required', 'email', 'max:191', 'unique:users,email'];
+            $rules['login_password'] = ['required', 'confirmed', Password::min(8)];
+            $rules['login_role'] = ['required', 'string', Rule::exists('roles', 'name')->whereNot('name', User::SUPER_ADMIN_ROLE)];
+        } elseif ($request->filled('reset_password') && $clinician->user_id) {
+            abort_unless($request->user()?->can('users.edit'), 403);
+            $rules['reset_password'] = ['required', 'confirmed', Password::min(8)];
+        }
 
-        $clinician->update($validated);
+        $validated = $request->validate($rules);
+        $isActive = $request->boolean('is_active');
+
+        DB::transaction(function () use ($request, $validated, $accountMode, $isActive, $clinician) {
+            $userId = $accountMode === 'none' ? null : ($validated['user_id'] ?? $clinician->user_id);
+
+            if ($accountMode === 'create') {
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'email' => $validated['login_email'],
+                    'phone' => $validated['phone'] ?? null,
+                    'password' => $validated['login_password'],
+                    'is_active' => $isActive,
+                    'email_verified_at' => now(),
+                ]);
+                $user->assignRole($validated['login_role']);
+                $userId = $user->id;
+
+                $this->auditLogger->log('created', "Created system login account for provider {$user->name} ({$validated['login_role']})", $user);
+            } elseif ($request->filled('reset_password') && $clinician->user) {
+                $clinician->user->update(['password' => $validated['reset_password']]);
+                $this->auditLogger->log('updated', "Reset login password for provider {$clinician->name}", $clinician->user);
+            }
+
+            $clinician->update([
+                'name' => $validated['name'],
+                'type' => $validated['type'],
+                'title' => $validated['title'],
+                'license_number' => $validated['license_number'],
+                'ptr_number' => $validated['ptr_number'] ?? null,
+                'specialization' => $validated['specialization'] ?? null,
+                'phone' => $validated['phone'] ?? null,
+                'email' => $validated['email'] ?? ($accountMode === 'create' ? $validated['login_email'] : $clinician->email),
+                'user_id' => $userId,
+                'is_active' => $isActive,
+            ]);
+        });
 
         $this->auditLogger->log('updated', "Updated healthcare provider {$clinician->name}", $clinician);
 
