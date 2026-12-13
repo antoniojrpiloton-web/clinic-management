@@ -138,7 +138,7 @@ CREATE TABLE IF NOT EXISTS `cache` (
   KEY `cache_expiration_index` (`expiration`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table clinic_management_demo.cache: ~0 rows (approximately)
+-- Dumping data for table clinic_management_demo.cache: ~2 rows (approximately)
 DELETE FROM `cache`;
 INSERT INTO `cache` (`key`, `value`, `expiration`) VALUES
 	('clinicassist-cache-app.settings', 'a:45:{s:15:"university_name";s:34:"NORTHWESTERN VISAYAN COLLEGES INC.";s:21:"university_short_name";s:3:"NVC";s:17:"university_campus";s:25:"Main Campus, Surigao City";s:18:"university_address";s:60:"Narciso Street, Surigao City, Surigao del Norte, Philippines";s:20:"university_president";s:26:"Dr. Gregorio Z. Gamboa Jr.";s:18:"university_website";s:18:"https://NVC.edu.ph";s:11:"clinic_name";s:28:"University Health Department";s:11:"clinic_head";s:26:"Dr. Maria Elena Santos, MD";s:17:"clinic_license_no";s:20:"DOH-R13-CLN-2026-088";s:12:"clinic_email";s:17:"clinic@NVC.edu.ph";s:12:"clinic_phone";s:17:"+63 (86) 826-0135";s:14:"clinic_address";s:54:"Ground Floor, Student Services Center, NVC Main Campus";s:11:"date_format";s:6:"M d, Y";s:17:"table_page_length";s:2:"10";s:14:"backup_enabled";s:1:"1";s:21:"backup_retention_days";s:2:"30";s:24:"audit_log_retention_days";s:3:"365";s:13:"logo_original";s:31:"logos/original_XCERfeLshsQf.png";s:10:"logo_large";s:28:"logos/large_XCERfeLshsQf.png";s:11:"logo_medium";s:29:"logos/medium_XCERfeLshsQf.png";s:10:"logo_small";s:28:"logos/small_XCERfeLshsQf.png";s:12:"logo_favicon";s:30:"logos/favicon_XCERfeLshsQf.png";s:16:"logo_transparent";s:34:"logos/transparent_XCERfeLshsQf.png";s:9:"logo_seal";s:27:"logos/seal_XCERfeLshsQf.png";s:14:"logo_grayscale";s:32:"logos/grayscale_XCERfeLshsQf.png";s:14:"logo_watermark";s:32:"logos/watermark_XCERfeLshsQf.png";s:12:"logo_compact";s:28:"logos/small_XCERfeLshsQf.png";s:18:"logo_print_enabled";s:1:"1";s:18:"logo_print_variant";s:4:"seal";s:15:"logo_print_size";s:6:"medium";s:19:"logo_print_position";s:4:"left";s:12:"logo_primary";s:28:"logos/large_XCERfeLshsQf.png";s:25:"feature_lock_display_mode";s:5:"badge";s:17:"feature_dashboard";s:1:"1";s:16:"feature_patients";s:1:"1";s:15:"feature_logbook";s:1:"1";s:29:"feature_medical_consultations";s:1:"0";s:28:"feature_dental_consultations";s:1:"0";s:27:"feature_emergency_first_aid";s:1:"0";s:29:"feature_physical_examinations";s:1:"0";s:27:"feature_pharmacy_dispensing";s:1:"0";s:26:"feature_pharmacy_inventory";s:1:"0";s:25:"feature_reports_analytics";s:1:"0";s:22:"feature_administration";s:1:"0";s:29:"feature_configuration_backups";s:1:"0";}', 2112270794),
@@ -1202,7 +1202,7 @@ CREATE TABLE IF NOT EXISTS `roles` (
   UNIQUE KEY `roles_name_guard_name_unique` (`name`,`guard_name`)
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table clinic_management_demo.roles: ~0 rows (approximately)
+-- Dumping data for table clinic_management_demo.roles: ~5 rows (approximately)
 DELETE FROM `roles`;
 INSERT INTO `roles` (`id`, `name`, `guard_name`, `created_at`, `updated_at`) VALUES
 	(1, 'Super Admin', 'web', '2026-11-06 05:01:02', '2026-11-06 05:01:02'),
@@ -1220,7 +1220,7 @@ CREATE TABLE IF NOT EXISTS `role_has_permissions` (
   KEY `role_has_permissions_role_id_foreign` (`role_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table clinic_management_demo.role_has_permissions: ~0 rows (approximately)
+-- Dumping data for table clinic_management_demo.role_has_permissions: ~194 rows (approximately)
 DELETE FROM `role_has_permissions`;
 INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES
 	(1, 2),
@@ -1432,10 +1432,10 @@ CREATE TABLE IF NOT EXISTS `sessions` (
   KEY `sessions_last_activity_index` (`last_activity`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table clinic_management_demo.sessions: ~0 rows (approximately)
+-- Dumping data for table clinic_management_demo.sessions: ~1 rows (approximately)
 DELETE FROM `sessions`;
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-	('PcNS2fulV8cBGzIMBV0t5GaZiQ14Af36MxtdGCwK', 2, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'eyJfdG9rZW4iOiJ3Wm95WlB1aHB4V1MyVHViRGtZbEx5UkVxZGpTTVNoMVV4NE51a210IiwibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiOjIsIl9wcmV2aW91cyI6eyJ1cmwiOiJodHRwOlwvXC9jbGluaWMuZGV2LmNvbVwvcGF0aWVudHMiLCJyb3V0ZSI6InBhdGllbnRzLmluZGV4In0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1796910794);
+	('PcNS2fulV8cBGzIMBV0t5GaZiQ14Af36MxtdGCwK', 2, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'eyJfdG9rZW4iOiJ3Wm95WlB1aHB4V1MyVHViRGtZbEx5UkVxZGpTTVNoMVV4NE51a210IiwibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiOjIsIl9wcmV2aW91cyI6eyJ1cmwiOiJodHRwOlwvXC9jbGluaWMuZGV2LmNvbVwvcGF0aWVudHMiLCJyb3V0ZSI6InBhdGllbnRzLmluZGV4In0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1796910852);
 
 -- Dumping structure for table clinic_management_demo.settings
 DROP TABLE IF EXISTS `settings`;
@@ -1451,7 +1451,7 @@ CREATE TABLE IF NOT EXISTS `settings` (
   KEY `settings_group_index` (`group`)
 ) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table clinic_management_demo.settings: ~0 rows (approximately)
+-- Dumping data for table clinic_management_demo.settings: ~45 rows (approximately)
 DELETE FROM `settings`;
 INSERT INTO `settings` (`id`, `group`, `key`, `value`, `created_at`, `updated_at`) VALUES
 	(1, 'university', 'university_name', 'NORTHWESTERN VISAYAN COLLEGES INC.', '2026-11-06 05:01:02', '2026-11-09 05:40:02'),
@@ -1522,7 +1522,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   KEY `users_is_active_name_index` (`is_active`,`name`)
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table clinic_management_demo.users: ~0 rows (approximately)
+-- Dumping data for table clinic_management_demo.users: ~5 rows (approximately)
 DELETE FROM `users`;
 INSERT INTO `users` (`id`, `name`, `email`, `phone`, `email_verified_at`, `password`, `google_id`, `avatar`, `is_active`, `last_login_at`, `remember_token`, `created_at`, `updated_at`) VALUES
 	(1, 'System Administrator', 'admin@clinic.test', NULL, '2026-11-06 05:01:02', '$2y$12$/J35bV2qJHlN93udhGu4DujqTfmwnwcWGBzucggkgHpKsvPcKNM0S', NULL, NULL, 1, '2026-12-04 07:27:20', NULL, '2026-11-06 05:01:02', '2026-12-04 07:27:20'),
