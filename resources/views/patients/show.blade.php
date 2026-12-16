@@ -139,15 +139,15 @@
                             </div>
                             <div class="col-12">
                                 <span class="text-muted small text-uppercase fw-semibold d-block">College / Faculty</span>
-                                <span class="fw-semibold text-dark">{{ $patient->studentProfile->college->name }} ({{ $patient->studentProfile->college->code }})</span>
+                                <span class="fw-semibold text-dark">{{ $patient->studentProfile->college->name ?? '' }} ({{ $patient->studentProfile->college->code ?? '' }})</span>
                             </div>
                             <div class="col-12">
                                 <span class="text-muted small text-uppercase fw-semibold d-block">Degree Program</span>
-                                <span class="fw-semibold text-dark">{{ $patient->studentProfile->program->name }} ({{ $patient->studentProfile->program->code }})</span>
+                                <span class="fw-semibold text-dark">{{ $patient->studentProfile->program->name ?? '' }} ({{ $patient->studentProfile->program->code ?? '' }})</span>
                             </div>
                             <div class="col-sm-6">
                                 <span class="text-muted small text-uppercase fw-semibold d-block">Year Level &amp; Section</span>
-                                <span class="fw-semibold text-dark">{{ $patient->studentProfile->year_level }} &bull; {{ $patient->studentProfile->section ?: 'No Section' }}</span>
+                                <span class="fw-semibold text-dark">{{ $patient->studentProfile->year_level ?? '' }} &bull; {{ $patient->studentProfile->section ?: 'No Section' }}</span>
                             </div>
                             <div class="col-sm-6">
                                 <span class="text-muted small text-uppercase fw-semibold d-block">Academic Year</span>
