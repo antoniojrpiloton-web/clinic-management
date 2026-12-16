@@ -102,6 +102,17 @@ abstract class ClinicRecordController extends Controller implements HasMiddlewar
 
     public function store(Request $request): RedirectResponse
     {
+        if ($request->filled('patient_id')) {
+            $request->merge([
+                'patient_id' => IdObfuscator::decodeOrRaw($request->input('patient_id'), Patient::class),
+            ]);
+        }
+        if ($request->filled('clinician_id')) {
+            $request->merge([
+                'clinician_id' => IdObfuscator::decodeOrRaw($request->input('clinician_id'), Clinician::class),
+            ]);
+        }
+
         $validated = $request->validate(array_merge($this->visitService->visitRules($this->complaintRequired()), $this->detailRules()));
 
         $visit = DB::transaction(function () use ($validated, $request) {

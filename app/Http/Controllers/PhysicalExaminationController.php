@@ -317,6 +317,17 @@ class PhysicalExaminationController extends Controller
 
     private function validateExam(Request $request, ?PhysicalExamination $exam = null): array
     {
+        if ($request->filled('patient_id')) {
+            $request->merge([
+                'patient_id' => IdObfuscator::decodeOrRaw($request->input('patient_id'), Patient::class),
+            ]);
+        }
+        if ($request->filled('clinician_id')) {
+            $request->merge([
+                'clinician_id' => IdObfuscator::decodeOrRaw($request->input('clinician_id'), Clinician::class),
+            ]);
+        }
+
         $uniqueRule = $exam ? "unique:physical_examinations,pe_number,{$exam->id}" : 'unique:physical_examinations,pe_number';
 
         return $request->validate([

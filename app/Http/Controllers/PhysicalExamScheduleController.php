@@ -12,6 +12,7 @@ use App\Models\Program;
 use App\Services\AuditLogger;
 use App\Services\Pdf\MedicalDocumentPdfService;
 use App\Services\SettingService;
+use App\Support\IdObfuscator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -297,6 +298,12 @@ class PhysicalExamScheduleController extends Controller implements HasMiddleware
 
     public function addAttendee(Request $request, PhysicalExamSchedule $physicalExamSchedule): RedirectResponse
     {
+        if ($request->filled('patient_id')) {
+            $request->merge([
+                'patient_id' => IdObfuscator::decodeOrRaw($request->input('patient_id'), Patient::class),
+            ]);
+        }
+
         $validated = $request->validate([
             'patient_id' => ['required', 'exists:patients,id'],
         ]);
@@ -332,7 +339,9 @@ class PhysicalExamScheduleController extends Controller implements HasMiddleware
             'attended_at' => $validated['status'] === 'attended' ? now() : null,
         ]);
 
-        return back()->with('success', "Attendee {$attendee->patient->full_name} status updated to {$attendee->status_label}.");
+        $patientName = $attendee->patient?->full_name ?? 'Patient';
+
+        return back()->with('success', "Attendee {$patientName} status updated to {$attendee->status_label}.");
     }
 
     public function removeAttendee(PhysicalExamSchedule $physicalExamSchedule, PhysicalExamScheduleAttendee $attendee): RedirectResponse

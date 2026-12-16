@@ -136,19 +136,28 @@
                         <tr>
                             <td class="ps-3 text-muted">{{ $idx + 1 }}</td>
                             <td>
-                                <div>
-                                    <a href="{{ route('patients.show', $pat) }}" class="fw-bold text-dark text-decoration-none">
-                                        {{ $pat->full_name }}
-                                    </a>
-                                </div>
-                                <div class="small text-muted d-flex align-items-center gap-1 mt-1">
-                                    <span class="badge {{ $pat->type === 'student' ? 'badge-blue' : 'badge-green' }} py-0 px-2" style="font-size: 0.7rem;">{{ ucfirst($pat->type) }}</span>
-                                    <span>ID: {{ $pat->primary_identifier }}</span>
-                                </div>
+                                @if($pat)
+                                    <div>
+                                        <a href="{{ route('patients.show', $pat) }}" class="fw-bold text-dark text-decoration-none">
+                                            {{ $pat->full_name }}
+                                        </a>
+                                    </div>
+                                    <div class="small text-muted d-flex align-items-center gap-1 mt-1">
+                                        <span class="badge {{ $pat->type === 'student' ? 'badge-blue' : 'badge-green' }} py-0 px-2" style="font-size: 0.7rem;">{{ ucfirst($pat->type) }}</span>
+                                        <span>ID: {{ $pat->primary_identifier }}</span>
+                                    </div>
+                                @else
+                                    <div class="fw-bold text-danger">Missing Patient Record</div>
+                                    <div class="small text-muted">Patient ID #{{ $att->patient_id ?? 'N/A' }}</div>
+                                @endif
                             </td>
                             <td>
-                                <div class="small fw-medium text-dark">{{ $pat->college?->name ?? 'N/A' }}</div>
-                                <div class="small text-muted">{{ $pat->program?->name ?? ($pat->office_department ?: ($pat->position ?: 'N/A')) }} • {{ $pat->year_level ?: 'Staff' }}</div>
+                                @if($pat)
+                                    <div class="small fw-medium text-dark">{{ $pat->college?->name ?? 'N/A' }}</div>
+                                    <div class="small text-muted">{{ $pat->program?->name ?? ($pat->office_department ?: ($pat->position ?: 'N/A')) }} • {{ $pat->year_level ?: 'Staff' }}</div>
+                                @else
+                                    <span class="small text-muted">N/A</span>
+                                @endif
                             </td>
                             <td>
                                 <span class="badge {{ $att->status_badge }}">{{ $att->status_label }}</span>
@@ -172,7 +181,7 @@
                             </td>
                             <td class="text-end pe-3">
                                 <div class="d-flex align-items-center justify-content-end gap-1">
-                                    @if(!$att->physicalExamination)
+                                    @if(!$att->physicalExamination && $pat)
                                         <a href="{{ route('physical-examinations.create', ['patient_id' => $pat->id]) }}" class="btn btn-sm btn-success py-1 px-2" title="Conduct Physical Exam">
                                             <i class="bi bi-heart-pulse me-1"></i> Conduct PE
                                         </a>
@@ -206,7 +215,7 @@
                                             </li>
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
-                                                <form method="POST" action="{{ route('physical-exam-schedules.remove-attendee', [$schedule, $att]) }}" data-confirm="Remove {{ $pat->full_name }} from roster?">
+                                                <form method="POST" action="{{ route('physical-exam-schedules.remove-attendee', [$schedule, $att]) }}" data-confirm="Remove {{ $pat?->full_name ?? 'this patient' }} from roster?">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="dropdown-item text-danger"><i class="bi bi-trash me-2"></i> Remove from Roster</button>

@@ -8,6 +8,7 @@ use App\Models\Clinician;
 use App\Models\Patient;
 use App\Models\Program;
 use App\Services\SettingService;
+use App\Support\IdObfuscator;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -398,10 +399,21 @@ class AppointmentController extends Controller
 
             $patientId = $patient->id;
         } else {
+            if ($request->filled('patient_id')) {
+                $request->merge([
+                    'patient_id' => IdObfuscator::decodeOrRaw($request->input('patient_id'), Patient::class),
+                ]);
+            }
             $request->validate([
                 'patient_id' => ['required', 'exists:patients,id'],
             ]);
             $patientId = (int) $request->input('patient_id');
+        }
+
+        if ($request->filled('clinician_id')) {
+            $request->merge([
+                'clinician_id' => IdObfuscator::decodeOrRaw($request->input('clinician_id'), Clinician::class),
+            ]);
         }
 
         $validated = $request->validate([

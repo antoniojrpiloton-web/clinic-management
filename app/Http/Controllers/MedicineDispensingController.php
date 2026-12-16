@@ -174,6 +174,27 @@ class MedicineDispensingController extends Controller implements HasMiddleware
 
     public function store(Request $request): RedirectResponse
     {
+        if ($request->filled('patient_id')) {
+            $request->merge([
+                'patient_id' => IdObfuscator::decodeOrRaw($request->input('patient_id'), Patient::class),
+            ]);
+        }
+        if ($request->filled('clinician_id')) {
+            $request->merge([
+                'clinician_id' => IdObfuscator::decodeOrRaw($request->input('clinician_id'), Clinician::class),
+            ]);
+        }
+        if (is_array($request->input('items'))) {
+            $decodedItems = array_map(function ($item) {
+                if (is_array($item) && isset($item['medicine_id'])) {
+                    $item['medicine_id'] = IdObfuscator::decodeOrRaw($item['medicine_id'], Medicine::class);
+                }
+
+                return $item;
+            }, $request->input('items'));
+            $request->merge(['items' => $decodedItems]);
+        }
+
         $validated = $request->validate([
             'patient_id' => ['required', 'exists:patients,id'],
             'clinician_id' => ['nullable', 'exists:clinicians,id'],
